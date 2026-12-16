@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ConfirmDialog } from "../components/Modal";
 import { api } from "../api/client";
 import { usePatient } from "../patients/PatientContext";
+import { formatDay } from "../dates";
 import "./Reports.css";
 
 /**
@@ -25,9 +26,7 @@ const STATUS = {
 };
 
 function fmt(d) {
-  return d ? new Date(d).toLocaleDateString(undefined, {
-    year: "numeric", month: "short", day: "numeric",
-  }) : "Date not found";
+  return d ? formatDay(d, { year: "numeric", month: "short", day: "numeric" }) : "Date not found";
 }
 
 export default function Reports() {

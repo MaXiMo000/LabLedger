@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { niceBounds } from "./TrendChart";
+import { formatDay } from "../dates";
 import "./PanelTrends.css";
 
 /**
@@ -128,7 +129,7 @@ export default function PanelTrends({ panel, patientId }) {
 
   const x0 = data.first_at ? new Date(data.first_at).getTime() : 0;
   const x1 = data.last_at ? new Date(data.last_at).getTime() : x0 + 1;
-  const fmt = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+  const fmt = (iso) => formatDay(iso, { month: "short", year: "numeric" });
 
   return (
     <div className="ptrends">

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import useDialog from "../hooks/useDialog";
 import IntervalRail from "../components/IntervalRail";
+import { formatDay } from "../dates";
 import "./Provenance.css";
 
 /**
@@ -119,7 +120,7 @@ export default function Provenance({ observationId, onClose }) {
               <p className="printed__meta num">
                 {p.raw_specimen ?? "specimen not stated"} ·{" "}
                 {p.collected_at
-                  ? `collected ${new Date(p.collected_at).toLocaleDateString()}`
+                  ? `collected ${formatDay(p.collected_at)}`
                   : "no collection date"}
                 {p.date_source === "reported" && " (report date)"}
               </p>
