@@ -21,14 +21,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import AsyncMongoClient
 
 from app.config import settings
 from app.models.user import utcnow
 
 
 async def migrate(apply: bool) -> None:
-    client = AsyncIOMotorClient(settings.mongo_uri)
+    client = AsyncMongoClient(settings.mongo_uri)
     db = client[settings.mongo_db_name]
 
     users = await db.users.find({}).to_list(None)
@@ -99,7 +99,7 @@ async def migrate(apply: bool) -> None:
     else:
         print("\nDry run. Re-run with --apply to write.")
 
-    client.close()
+    await client.close()
 
 
 if __name__ == "__main__":

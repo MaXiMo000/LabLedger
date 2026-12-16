@@ -43,7 +43,7 @@ async def main(drop: bool) -> None:
 
     await init_db()
     if drop or await LoincEntry.count():
-        await LoincEntry.get_motor_collection().drop()
+        await LoincEntry.get_pymongo_collection().drop()
         print("dropped existing loinc collection")
 
     batch: list[LoincEntry] = []
@@ -80,7 +80,7 @@ async def main(drop: bool) -> None:
         await LoincEntry.insert_many(batch)
 
     # Beanie creates indexes on init; the collection was dropped after that.
-    await LoincEntry.get_motor_collection().database.client.admin.command("ping")
+    await LoincEntry.get_pymongo_collection().database.client.admin.command("ping")
     from app.db import _client
     await init_beanie(database=_client[settings.mongo_db_name],
                       document_models=DOCUMENT_MODELS)

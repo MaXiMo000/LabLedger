@@ -23,7 +23,7 @@ from datetime import timedelta
 
 import pytest
 from beanie import PydanticObjectId
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 
 from app import access
 from app.config import settings
@@ -61,10 +61,11 @@ NO_RECORD_DATA = {
 
 
 def routes():
-    for r in app.routes:
-        if isinstance(r, APIRoute):
-            for method in sorted(r.methods - {"HEAD", "OPTIONS"}):
-                yield method, r.path, r
+    """Every API route as (method, full path, route), included routers expanded."""
+    for ctx in iter_route_contexts(app.routes):
+        if isinstance(ctx.original_route, APIRoute):
+            for method in sorted(ctx.methods - {"HEAD", "OPTIONS"}):
+                yield method, ctx.path, ctx.original_route
 
 
 def gate_of(route: APIRoute):

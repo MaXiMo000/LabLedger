@@ -10,7 +10,7 @@ import pytest
 import pytest_asyncio
 from beanie import PydanticObjectId, init_beanie
 from httpx import ASGITransport, AsyncClient
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import AsyncMongoClient
 
 from app import access
 from app.config import settings
@@ -39,7 +39,7 @@ USER_COLLECTIONS = ["users", "documents", "observations", "aliases", "audit",
 _loinc_copied = False
 
 
-async def _ensure_loinc(mongo: AsyncIOMotorClient) -> None:
+async def _ensure_loinc(mongo: AsyncMongoClient) -> None:
     """Copy the seeded LOINC table into the test database, once per run.
 
     Server-side $out, so 58k documents never travel through Python. Without
@@ -86,7 +86,7 @@ async def _ensure_loinc(mongo: AsyncIOMotorClient) -> None:
 async def client():
     # tz_aware must match app.db.init_db, or the idle timeout raises here and
     # only here.
-    mongo = AsyncIOMotorClient(settings.mongo_uri, tz_aware=True)
+    mongo = AsyncMongoClient(settings.mongo_uri, tz_aware=True)
     await _ensure_loinc(mongo)
     db = mongo[TEST_DB]
     for name in USER_COLLECTIONS:
@@ -104,7 +104,7 @@ async def client():
         yield c
     for name in USER_COLLECTIONS:
         await db[name].delete_many({})
-    mongo.close()
+    await mongo.close()
 
 
 PASSWORD = "correct-horse-battery"
