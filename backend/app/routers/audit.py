@@ -1,8 +1,8 @@
 """Reading the audit trail.
 
 Deliberately read-only: no route updates or deletes an entry, because a log
-that can be edited is evidence of nothing. Callers see only their own trail
-today; Step 3 scopes it by patient once patients exist.
+that can be edited is evidence of nothing. Anyone may read their own trail; a
+record's owner may read everything done to that record.
 """
 
 from datetime import datetime

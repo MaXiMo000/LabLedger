@@ -40,8 +40,8 @@ async def current_user(
     try:
         payload = decode_access_token(cred.credentials)
     except jwt.ExpiredSignatureError:
-        # 401 tells the client to refresh. Quiz-App returns 403 here, which is
-        # why its interceptor logs you out on expiry instead of refreshing.
+        # 401 tells the client to refresh. A 403 here would make it sign out
+        # on every expiry instead.
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token expired") from None
     except jwt.PyJWTError:
         # `from None`: never leak why a token failed to verify.

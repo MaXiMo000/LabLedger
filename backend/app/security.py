@@ -21,7 +21,7 @@ AUDIENCE = "labledger"
 MAX_PASSWORD_BYTES = 72
 
 
-# ---------- passwords (hashes are interoperable with Quiz-App's bcryptjs) ----------
+# ---------- passwords (standard bcrypt hashes) ----------
 
 def hash_password(password: str) -> str:
     """Hash a password with bcrypt. Rejects input over bcrypt's 72-byte limit."""

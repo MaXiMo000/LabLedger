@@ -285,10 +285,16 @@ frontend/src/
 cd backend && .venv/bin/python -m pytest -q
 ```
 
-420 tests. They run against a real MongoDB (`labledger_test`) rather than
-mocks, because the things worth testing here are queries and indexes —
+More than 500 backend tests, and the frontend's own under `npm test`. The
+backend's run against a real MongoDB (`labledger_test`) rather than mocks,
+because the things worth testing here are queries and indexes —
 `test_extract.py`, `test_real_world.py` and `test_totp_vectors.py` are the
 exceptions, calling pure functions directly with no database needed.
+
+`test_choke_point.py` drives every route that names a patient and asserts the
+three things the gate promises for each: a stranger gets 404, an overdue second
+factor gets 403, and the owner's call leaves an audit entry. A route that skips
+the gate fails the build.
 
 The suite takes around twenty minutes against a remote Atlas cluster, and
 **cannot be parallelised on a free tier** — each `pytest-xdist` worker needs
@@ -296,10 +302,11 @@ its own database, each needs its own copy of the 58k-row LOINC table, and four
 of those exceeds 512 MB and blocks writes on the whole cluster. A local `mongod`
 or a paid tier is the fix; a flag is not.
 
-Against a local `mongod` the whole suite finishes in **under two minutes**,
-which is what CI does — a `mongo:7` service container, seeded from the LOINC
-subset committed under `backend/data/`, so it needs no network and no Atlas
-tier. Locally:
+Against a local `mongod` the whole suite finishes in a few minutes, which is
+what CI does — a `mongo:7` service container, seeded from the LOINC subset
+committed under `backend/data/`, so it needs no network and no Atlas tier. CI
+also lints with `ruff` and `oxlint`, builds the frontend, and brings the
+compose demo up and signs in to it. Locally:
 
 ```bash
 docker run -d -p 27017:27017 mongo:7

@@ -19,15 +19,18 @@ The controls the design depends on, all covered by the test suite:
 
 | Concern | How |
 |---|---|
-| Access token | 15 minutes, held in a JS closure — never localStorage, never a cookie |
+| Access token | short-lived, held in a JS closure — never localStorage, never a cookie |
 | Session restore | httpOnly + SameSite refresh cookie, rotated on every use |
 | Revocation | the token names a `Session`, resolved on every request |
 | Replayed refresh token | ends the session and is logged |
-| Idle | 30 minutes server-side |
+| Idle | sessions end server-side after a short idle period |
 | Second factor | TOTP (RFC 6238), each code accepted once, recovery codes, enforced after a grace period |
 | Sign-up | the address is proven before an account exists; Google links only on request, never by address, and still asks for TOTP |
 | Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — a refusal never confirms a record exists |
+| Sharing | every grant is an invitation the recipient accepts; the answer never says whether an address has an account |
+| Guessing | rate limits counted in Redis, per account or per proxy-verified client address, plus a per-account cooldown on wrong codes |
+| Uploads | size capped while the body arrives; PDF magic bytes checked; files stored encrypted in GridFS |
 | Parsing | each PDF in a child process with no secrets, capped in memory and time, tried once |
 | At rest | PDF bytes, extracted text, DOB, sex, MRN and TOTP secret are AES-256-GCM |
 | Logs | ids only, never filenames — `oncology_panel.pdf` is itself a diagnosis |

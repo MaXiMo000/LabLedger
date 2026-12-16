@@ -198,7 +198,7 @@ async def test_me_with_token(client, creds):
 
 async def test_expired_token_is_401_not_403(client, creds):
     """The whole point of short access tokens: expiry must tell the client to
-    refresh (401), not to log out (403). Quiz-App conflates these."""
+    refresh (401), not to log out (403)."""
     reg = await register(client, creds)
     user = await User.find_one(User.email == creds["email"])
     past = datetime.now(UTC) - timedelta(hours=1)
@@ -229,7 +229,7 @@ async def test_token_without_labledger_audience_is_rejected(client, creds):
     await register(client, creds)
     user = await User.find_one(User.email == creds["email"])
     cross_app = jwt.encode(
-        {"sub": str(user.id), "role": "user", "aud": "quiz-app",
+        {"sub": str(user.id), "role": "user", "aud": "another-app",
          "exp": datetime.now(UTC) + timedelta(hours=1)},
         settings.jwt_secret,
         algorithm=ALGORITHM,
