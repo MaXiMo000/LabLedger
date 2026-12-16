@@ -52,3 +52,22 @@ def test_fonts_are_served_from_the_app_itself():
     policy, and tell that third party about every visit."""
     index = (ROOT / "frontend" / "index.html").read_text()
     assert "fonts.googleapis.com" not in index and "fonts.gstatic.com" not in index
+
+
+def test_production_publishes_no_api_map():
+    """/docs, /redoc and /openapi.json list every route and parameter: a help
+    while building, and only a help to someone probing a live deployment."""
+    import os
+    import subprocess
+    import sys
+
+    probe = ("from app.main import app; from fastapi.testclient import TestClient; "
+             "c = TestClient(app); "
+             "print([c.get(p).status_code for p in ('/docs', '/redoc', '/openapi.json')])")
+    def statuses(env: str) -> str:
+        return subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True,
+                              cwd=ROOT / "backend", env={**os.environ, "ENV": env},
+                              check=True).stdout.strip()
+
+    assert statuses("development") == "[200, 200, 200]"
+    assert statuses("production") == "[404, 404, 404]"
