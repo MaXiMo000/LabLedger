@@ -17,7 +17,7 @@ import pytest
 from app.config import settings
 from app.models.document import LabDocument
 from app.pipeline.extract import UnreadablePDFError, extract
-from app.pipeline.sandbox import ExtractionLimitError, extract_isolated
+from app.pipeline.sandbox import ExtractionLimitError, _out_of_memory, extract_isolated
 from app.worker import process_document
 
 pytestmark = pytest.mark.asyncio
@@ -69,6 +69,22 @@ async def test_a_small_bomb_is_still_a_valid_pdf():
     """Keeps the bomb below honest: it is a real PDF whose stream is inflated."""
     result = await extract_isolated(bomb(8), 256, 60)
     assert result.page_count == 1 and result.rows == []
+
+
+async def test_the_cap_is_recognised_through_the_parsers_wrapper():
+    """pdfplumber re-raises pdfminer's errors, MemoryError included, as its own
+    PdfminerException. That is how the cap first surfaced on Linux, and it was
+    reported as an unreadable file. Runs everywhere, unlike the bomb below."""
+    from pdfplumber.utils.exceptions import PdfminerException
+
+    try:
+        try:
+            raise MemoryError("Unable to allocate output buffer.")
+        except Exception as e:  # noqa: BLE001 - mirrors pdfplumber's own handler
+            raise PdfminerException(e)  # noqa: B904 - chained implicitly, as pdfplumber does
+    except PdfminerException as wrapped:
+        assert _out_of_memory(wrapped)
+    assert not _out_of_memory(PdfminerException(ValueError("cannot read")))
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_DATA is enforced on Linux only")

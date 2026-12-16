@@ -98,12 +98,28 @@ def _child(memory_mb: int, cpu_seconds: int) -> None:
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
     try:
         result = extract(sys.stdin.buffer.read())
-    except MemoryError:
-        sys.exit(EXIT_MEMORY)
     except Exception as exc:  # noqa: BLE001 - reported by type, never as a traceback that may quote the file
+        if _out_of_memory(exc):
+            sys.exit(EXIT_MEMORY)
         sys.stderr.write(f"{type(exc).__name__}: {exc}"[:300])
         sys.exit(EXIT_UNREADABLE)
     sys.stdout.write(_encode(result))
+
+
+def _out_of_memory(exc: BaseException | None) -> bool:
+    """Report whether the memory cap stopped the parse, however the error was wrapped.
+
+    pdfplumber re-raises every error from pdfminer, MemoryError included, as
+    its own `PdfminerException`, so a stream too large to inflate under the cap
+    arrives wrapped rather than bare. The original stays on the chain.
+    """
+    seen = set()
+    while exc is not None and id(exc) not in seen:
+        if isinstance(exc, MemoryError):
+            return True
+        seen.add(id(exc))
+        exc = exc.__cause__ or exc.__context__
+    return False
 
 
 if __name__ == "__main__":
