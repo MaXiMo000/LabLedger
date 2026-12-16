@@ -48,6 +48,12 @@ class Invite(Document):
     invited_by: PydanticObjectId
     created_at: datetime = Field(default_factory=utcnow)
     expires_at: datetime = Field(default_factory=default_expiry)
+    # When the access itself ends once accepted (a locum's shift); None is
+    # open-ended. Distinct from `expires_at`, which is when the offer lapses.
+    access_expires_at: datetime | None = None
+    # An offer of ownership made as a handover: accepting it steps the inviter
+    # down to clinician, so the record is never without an owner.
+    hands_over: bool = False
 
     # Kept rather than deleted once used, for the same reason a revoked grant
     # is kept: who was let in, by whom, and when is what an investigation asks.

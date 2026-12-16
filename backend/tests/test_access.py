@@ -9,11 +9,13 @@ from pathlib import Path
 
 import pytest
 from beanie import PydanticObjectId
+from fastapi import HTTPException
 
+from app import access
 from app.models.patient import Access
 from app.models.user import User
 from app.worker import process_document
-from tests.conftest import signup
+from tests.conftest import share, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -119,8 +121,7 @@ async def test_editing_demographics_needs_ownership(client):
     owner = await make_user(client, "owner@example.com")
     pid = await make_patient(client, owner)
     clin = await make_user(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
+    await share(pid, "clin@example.com", "clinician")
 
     r = await client.patch(f"/api/patients/{pid}", headers=clin,
                            json={"display_name": "Hijacked"})
@@ -179,8 +180,7 @@ async def test_role_matrix(client, role, can_read, can_upload, can_confirm, can_
     item = (await client.get(f"/api/review/{pid}", headers=owner)).json()[0]
 
     other = await make_user(client, "other@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "other@example.com", "role": role})
+    await share(pid, "other@example.com", role)
 
     # read
     r = await client.get(f"/api/observations/{pid}/panels", headers=other)
@@ -212,8 +212,7 @@ async def test_a_nurse_cannot_confirm_a_mapping(client):
     item = (await client.get(f"/api/review/{pid}", headers=owner)).json()[0]
 
     nurse = await make_user(client, "nurse@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "nurse@example.com", "role": "nurse"})
+    await share(pid, "nurse@example.com", "nurse")
 
     assert (await client.get(f"/api/review/{pid}", headers=nurse)).status_code == 200
     r = await client.post(f"/api/review/item/{item['observation_id']}/confirm",
@@ -228,8 +227,7 @@ async def test_granting_then_revoking_removes_reach(client):
     pid = await make_patient(client, owner)
     other = await make_user(client, "other@example.com")
 
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "other@example.com", "role": "clinician"})
+    await share(pid, "other@example.com", "clinician")
     assert (await client.get(f"/api/patients/{pid}", headers=other)).status_code == 200
 
     grant = await Access.find_one(Access.patient_id == PydanticObjectId(pid), Access.role == "clinician")
@@ -244,8 +242,7 @@ async def test_revoking_keeps_the_record_of_the_grant(client):
     owner = await make_user(client, "owner@example.com")
     pid = await make_patient(client, owner)
     await make_user(client, "other@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "other@example.com", "role": "viewer"})
+    await share(pid, "other@example.com", "viewer")
 
     grant = await Access.find_one(Access.patient_id == PydanticObjectId(pid), Access.role == "viewer")
     await client.delete(f"/api/patients/{pid}/access/{grant.user_id}", headers=owner)
@@ -268,82 +265,82 @@ async def test_the_last_owner_cannot_be_revoked(client):
 async def test_the_last_owner_cannot_be_demoted_either(client):
     """The same invariant, through the other door. Revocation was guarded and
     role changes were not, so a record could be orphaned by demoting its only
-    owner instead of removing them — which is exactly what happened."""
+    owner instead of removing them. The rule lives in `access.grant`, where
+    every role change goes, accepted invitations and handovers included."""
     owner = await make_user(client, "owner@example.com")
-    pid = await make_patient(client, owner)
-    second = await make_user(client, "second@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "second@example.com", "role": "owner"})
+    pid = PydanticObjectId(await make_patient(client, owner))
+    await make_user(client, "second@example.com")
+    first = await User.find_one(User.email == "owner@example.com")
+    second = await User.find_one(User.email == "second@example.com")
+    await access.grant(second.id, pid, "owner")
 
     # Two owners: demoting one is legitimate.
-    r = await client.post(f"/api/patients/{pid}/access", headers=owner,
-                          json={"email": "second@example.com", "role": "viewer"})
-    assert r.status_code == 201
-    assert (await client.get(f"/api/patients/{pid}/access", headers=second)).status_code == 404
-
+    assert (await access.grant(second.id, pid, "viewer")).role == "viewer"
     # One owner left: demoting them is refused, and the record keeps an owner.
-    grant = await Access.find_one(Access.patient_id == PydanticObjectId(pid),
-                                  Access.role == "owner", Access.revoked_at == None)  # noqa: E711
-    owner_user = await User.get(grant.user_id)
-    r = await client.post(f"/api/patients/{pid}/access", headers=owner,
-                          json={"email": owner_user.email, "role": "viewer"})
-    assert r.status_code == 409
+    with pytest.raises(HTTPException) as refused:
+        await access.grant(first.id, pid, "viewer")
+    assert refused.value.status_code == 409
     assert (await client.get(f"/api/patients/{pid}", headers=owner)).json()["role"] == "owner"
 
 
-async def test_you_cannot_grant_access_to_yourself(client):
+async def test_you_cannot_offer_access_to_yourself(client):
     """The footgun that orphaned a record: typing your own address into a form
     that says "give someone access" reads as adding a person, but lands on your
     own grant with whatever role the picker was showing."""
     owner = await make_user(client, "owner@example.com")
     pid = await make_patient(client, owner)
 
-    r = await client.post(f"/api/patients/{pid}/access", headers=owner,
-                          json={"email": "owner@example.com", "role": "viewer"})
-    assert r.status_code == 409
-    assert "your own role" in r.json()["detail"]
+    for path, body in ((f"/api/patients/{pid}/invites", {"email": "OWNER@example.com"}),
+                       (f"/api/patients/{pid}/transfer", {"email": "owner@example.com"})):
+        r = await client.post(path, headers=owner, json=body)
+        assert r.status_code == 409
+        assert "your own role" in r.json()["detail"]
     assert (await client.get(f"/api/patients/{pid}", headers=owner)).json()["role"] == "owner"
 
 
-async def test_every_record_keeps_a_live_owner(client):
-    """The invariant itself, stated once. Whatever an owner does through the
-    access panel, the record must still be manageable afterwards."""
+async def test_offering_access_grants_nothing_until_it_is_accepted(client):
+    """A grant used to land on whichever account held the address, unasked."""
     owner = await make_user(client, "owner@example.com")
     pid = await make_patient(client, owner)
-    await make_user(client, "other@example.com")
+    other = await make_user(client, "other@example.com")
 
-    for attempt in (
-        {"email": "owner@example.com", "role": "viewer"},
-        {"email": "owner@example.com", "role": "nurse"},
-        {"email": "other@example.com", "role": "viewer"},
-    ):
-        await client.post(f"/api/patients/{pid}/access", headers=owner, json=attempt)
+    r = await client.post(f"/api/patients/{pid}/invites", headers=owner,
+                          json={"email": "other@example.com", "role": "clinician"})
+    assert r.status_code == 201
+    assert (await client.get(f"/api/patients/{pid}", headers=other)).status_code == 404
 
-    owners = await Access.find(Access.patient_id == PydanticObjectId(pid),
-                               Access.role == "owner",
-                               Access.revoked_at == None).to_list()  # noqa: E711
-    assert len(owners) >= 1
+    token = r.json()["link"].rsplit("/", 1)[1]
+    assert (await client.post("/api/auth/invites/claim", headers=other,
+                              json={"token": token})).status_code == 200
+    assert (await client.get(f"/api/patients/{pid}", headers=other)).json()["role"] == "clinician"
 
 
-async def test_granting_to_an_unknown_email_does_not_confirm_the_account(client):
+async def test_an_offer_does_not_reveal_whether_the_address_has_an_account(client):
+    """404 for an unknown address and 201 for a known one told any owner who
+    holds an account here."""
     owner = await make_user(client, "owner@example.com")
     pid = await make_patient(client, owner)
-    r = await client.post(f"/api/patients/{pid}/access", headers=owner,
-                          json={"email": "nobody@example.com", "role": "viewer"})
-    assert r.status_code == 404
+    await make_user(client, "has@example.com")
+
+    answers = []
+    for email in ("has@example.com", "nobody@example.com"):
+        r = await client.post(f"/api/patients/{pid}/invites", headers=owner,
+                              json={"email": email, "role": "viewer"})
+        body = r.json()
+        answers.append((r.status_code, sorted(body), body["emailed"], body["role"]))
+    assert answers[0] == answers[1]
+    assert answers[0][0] == 201
 
 
-async def test_a_non_owner_cannot_grant_access(client):
+async def test_a_non_owner_cannot_offer_access(client):
     owner = await make_user(client, "owner@example.com")
     pid = await make_patient(client, owner)
     clin = await make_user(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
-    await make_user(client, "third@example.com")
+    await share(pid, "clin@example.com", "clinician")
 
-    r = await client.post(f"/api/patients/{pid}/access", headers=clin,
-                          json={"email": "third@example.com", "role": "owner"})
-    assert r.status_code == 404
+    for path in (f"/api/patients/{pid}/invites", f"/api/patients/{pid}/transfer"):
+        r = await client.post(path, headers=clin, json={"email": "third@example.com"})
+        assert r.status_code == 404
 
 
 # --- shared care ------------------------------------------------------------
@@ -355,8 +352,7 @@ async def test_two_clinicians_share_one_patient(client):
     await with_data(client, a, pid)
 
     b = await make_user(client, "b@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=a,
-                      json={"email": "b@example.com", "role": "clinician"})
+    await share(pid, "b@example.com", "clinician")
 
     seen_by_a = (await client.get(f"/api/observations/{pid}/panels", headers=a)).json()
     seen_by_b = (await client.get(f"/api/observations/{pid}/panels", headers=b)).json()

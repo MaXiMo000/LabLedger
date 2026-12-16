@@ -11,12 +11,14 @@ address was invited can register it first. Accepting therefore needs the link
 *and* the address, and the tests below assert that neither half is sufficient.
 """
 
+from datetime import timedelta
+
 import pytest
 
 from app.models.invite import Invite
 from app.models.patient import Access
 from app.models.user import User, utcnow
-from tests.conftest import signup
+from tests.conftest import share, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -181,21 +183,39 @@ async def test_only_an_owner_can_invite(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
     clin = await register(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
+    await share(pid, "clin@example.com", "clinician")
 
     assert (await invite(client, clin, pid, "x@example.com")).status_code == 404
     assert (await client.get(f"/api/patients/{pid}/invites", headers=clin)).status_code == 404
 
 
-async def test_inviting_an_existing_account_says_to_grant_instead(client):
-    """Two ways to do one thing is how one of them ends up wrong."""
+async def test_an_existing_account_is_invited_like_anyone_else(client):
+    """One way to share a record, for every address: refusing a known one
+    with 409 told any owner who holds an account here."""
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
-    await register(client, "has@example.com")
+    has = await register(client, "has@example.com")
 
     r = await invite(client, owner, pid, "has@example.com")
-    assert r.status_code == 409
+    assert r.status_code == 201
+    claimed = await client.post("/api/auth/invites/claim", headers=has,
+                                json={"token": token_of(r.json()["link"])})
+    assert claimed.status_code == 200
+
+
+async def test_a_locums_access_ends_when_the_offer_said(client):
+    """The expiry is set on the offer and carried into the grant it becomes."""
+    owner = await register(client, "owner@example.com")
+    pid = await make_patient(client, owner)
+    locum = await register(client, "locum@example.com")
+    shift_end = utcnow() + timedelta(hours=8)
+
+    r = await client.post(f"/api/patients/{pid}/invites", headers=owner, json={
+        "email": "locum@example.com", "role": "clinician", "expires_at": shift_end.isoformat()})
+    await client.post("/api/auth/invites/claim", headers=locum,
+                      json={"token": token_of(r.json()["link"])})
+    grant = await Access.find_one(Access.role == "clinician")
+    assert abs(grant.expires_at - shift_end) < timedelta(seconds=1)
 
 
 async def test_re_inviting_replaces_the_outstanding_link(client):

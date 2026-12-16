@@ -167,10 +167,12 @@ AuditEntry ──► actor + patient + action
 A nurse cannot confirm a mapping on purpose. Deciding what a number *is* is a
 clinical judgement.
 
-**Sharing.** Grant by email to an existing account, or send an invitation link
-to somebody who has none — accepting needs the link *and* the invited address,
-because registration does not verify email. Grants can carry an expiry, for a
-locum covering a shift. Ownership can be transferred.
+**Sharing.** Every grant is an invitation: a link mailed to the address, which
+gives access only when someone signed in as that confirmed address accepts it.
+The owner gets the same answer whether or not the address has an account, so
+sharing cannot be used to find out who does. A grant can carry an expiry, for a
+locum covering a shift. Ownership is handed over the same way, and the old
+owner steps down to clinician only once the new one accepts.
 
 ---
 

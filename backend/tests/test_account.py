@@ -14,7 +14,7 @@ from app.models.patient import Access, Patient
 from app.models.session import Session
 from app.models.user import User
 from app.worker import process_document
-from tests.conftest import signup
+from tests.conftest import share, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -147,49 +147,71 @@ async def test_an_ordinary_expired_cookie_is_not_treated_as_theft(client):
 
 # --- transfer ----------------------------------------------------------------
 
+async def hand_over(client, owner, pid, to_email, to_headers):
+    """Offer ownership, and accept it as the recipient. Returns the offer."""
+    offer = await client.post(f"/api/patients/{pid}/transfer", headers=owner,
+                              json={"email": to_email})
+    assert offer.status_code == 201, offer.text
+    token = offer.json()["link"].rsplit("/", 1)[1]
+    r = await client.post("/api/auth/invites/claim", headers=to_headers, json={"token": token})
+    assert r.status_code == 200, r.text
+    return offer.json()
+
+
 async def test_ownership_can_be_handed_over(client):
     """A record whose owner left was recoverable only by editing the database."""
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
     other = await register(client, "other@example.com")
 
-    r = await client.post(f"/api/patients/{pid}/transfer", headers=owner,
-                          json={"email": "other@example.com"})
-    assert r.status_code == 200, r.text
-    assert r.json()["role"] == "clinician"
+    offer = await hand_over(client, owner, pid, "other@example.com", other)
+    assert offer["role"] == "owner" and offer["hands_over"] is True
 
     assert (await client.get(f"/api/patients/{pid}/access", headers=other)).status_code == 200
     assert (await client.get(f"/api/patients/{pid}/access", headers=owner)).status_code == 404
     assert (await client.get(f"/api/patients/{pid}", headers=owner)).json()["role"] == "clinician"
 
 
+async def test_a_handover_waits_for_acceptance(client):
+    """Nobody becomes the owner of a stranger's record without agreeing to,
+    and until they do the record keeps its owner."""
+    owner = await register(client, "owner@example.com")
+    pid = await make_patient(client, owner)
+    other = await register(client, "other@example.com")
+
+    r = await client.post(f"/api/patients/{pid}/transfer", headers=owner,
+                          json={"email": "other@example.com"})
+    assert r.status_code == 201
+    assert (await client.get(f"/api/patients/{pid}", headers=owner)).json()["role"] == "owner"
+    assert (await client.get(f"/api/patients/{pid}", headers=other)).status_code == 404
+
+
 async def test_the_record_is_never_ownerless_during_a_transfer(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
-    await register(client, "other@example.com")
-    await client.post(f"/api/patients/{pid}/transfer", headers=owner,
-                      json={"email": "other@example.com"})
+    other = await register(client, "other@example.com")
+    await hand_over(client, owner, pid, "other@example.com", other)
 
     live = await Access.find(Access.role == "owner",
                              Access.revoked_at == None).to_list()  # noqa: E711
     assert len(live) == 1
 
 
-async def test_transferring_to_a_stranger_is_404(client):
+async def test_a_handover_to_an_address_without_an_account_answers_the_same(client):
+    """Answering 404 for an unknown address told any owner who holds an account."""
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
     r = await client.post(f"/api/patients/{pid}/transfer", headers=owner,
                           json={"email": "nobody@example.com"})
-    assert r.status_code == 404
+    assert r.status_code == 201
+    assert (await client.get(f"/api/patients/{pid}", headers=owner)).json()["role"] == "owner"
 
 
 async def test_only_an_owner_can_transfer(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
     clin = await register(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
-    await register(client, "third@example.com")
+    await share(pid, "clin@example.com", "clinician")
 
     r = await client.post(f"/api/patients/{pid}/transfer", headers=clin,
                           json={"email": "third@example.com"})
@@ -221,8 +243,7 @@ async def test_only_an_owner_may_export_a_record(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
     viewer = await register(client, "viewer@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "viewer@example.com", "role": "viewer"})
+    await share(pid, "viewer@example.com", "viewer")
 
     assert (await client.get(f"/api/patients/{pid}", headers=viewer)).status_code == 200
     assert (await client.get(f"/api/patients/{pid}/export", headers=viewer)).status_code == 404
@@ -234,8 +255,7 @@ async def test_the_account_export_excludes_other_peoples_records(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner, "Not Yours")
     viewer = await register(client, "viewer@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "viewer@example.com", "role": "viewer"})
+    await share(pid, "viewer@example.com", "viewer")
 
     out = (await client.get("/api/auth/export", headers=viewer)).json()
     assert out["account"]["email"] == "viewer@example.com"
@@ -278,8 +298,7 @@ async def test_you_cannot_delete_a_record_out_from_under_a_colleague(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner, "Shared")
     await register(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
+    await share(pid, "clin@example.com", "clinician")
 
     r = await client.request("DELETE", "/api/auth/me", headers=owner,
                              json={"password": PASSWORD})
@@ -292,11 +311,9 @@ async def test_after_transferring_the_account_can_be_deleted(client):
     """The refusal has to be escapable, or it is just a trap."""
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner, "Shared")
-    await register(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
-    await client.post(f"/api/patients/{pid}/transfer", headers=owner,
-                      json={"email": "clin@example.com"})
+    clin = await register(client, "clin@example.com")
+    await share(pid, "clin@example.com", "clinician")
+    await hand_over(client, owner, pid, "clin@example.com", clin)
 
     r = await client.request("DELETE", "/api/auth/me", headers=owner,
                              json={"password": PASSWORD})
@@ -311,11 +328,9 @@ async def test_the_audit_trail_survives_the_account(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner, "Shared")
     clin = await register(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
+    await share(pid, "clin@example.com", "clinician")
     await client.get(f"/api/patients/{pid}", headers=clin)
-    await client.post(f"/api/patients/{pid}/transfer", headers=owner,
-                      json={"email": "clin@example.com"})
+    await hand_over(client, owner, pid, "clin@example.com", clin)
     await client.request("DELETE", "/api/auth/me", headers=owner,
                          json={"password": PASSWORD})
 

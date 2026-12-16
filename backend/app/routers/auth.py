@@ -879,7 +879,13 @@ async def claim_invite(
     # "viewer" and quietly take the record away.
     held = await access.role_for(user, patient.id)
     if held is None or RANK[row.role] > RANK[held]:
-        await access.grant(user.id, patient.id, row.role, granted_by=row.invited_by)
+        await access.grant(user.id, patient.id, row.role, granted_by=row.invited_by,
+                           expires_at=row.access_expires_at)
+    # A handover completes only now that the new owner exists, so the record
+    # is never ownerless; the old owner keeps clinical access.
+    inviter = await User.get(row.invited_by) if row.hands_over else None
+    if inviter and inviter.id != user.id and await access.role_for(inviter, patient.id) == "owner":
+        await access.grant(inviter.id, patient.id, "clinician", granted_by=inviter.id)
     row.claimed_at = utcnow()
     row.claimed_by = user.id
     await row.save()

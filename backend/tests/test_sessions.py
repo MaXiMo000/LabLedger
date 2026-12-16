@@ -17,7 +17,7 @@ from app.models.patient import Access
 from app.models.session import Session, device_label
 from app.models.user import User, utcnow
 from app.security import create_access_token, totp_at, verify_totp
-from tests.conftest import next_code, signup_response
+from tests.conftest import next_code, share, signup_response
 
 pytestmark = pytest.mark.asyncio
 
@@ -239,9 +239,7 @@ async def test_an_expired_grant_loses_reach(client):
     pid = await make_patient(client, owner)
     locum = bearer(await register(client, "locum@example.com"))
 
-    await client.post(f"/api/patients/{pid}/access", headers=owner, json={
-        "email": "locum@example.com", "role": "clinician",
-        "expires_at": (utcnow() + timedelta(hours=8)).isoformat()})
+    await share(pid, "locum@example.com", "clinician", expires_at=utcnow() + timedelta(hours=8))
     assert (await client.get(f"/api/patients/{pid}", headers=locum)).status_code == 200
 
     grant = await Access.find_one(Access.patient_id == PydanticObjectId(pid),
@@ -259,7 +257,7 @@ async def test_an_expiry_in_the_past_is_rejected(client):
     pid = await make_patient(client, owner)
     await register(client, "locum@example.com")
 
-    r = await client.post(f"/api/patients/{pid}/access", headers=owner, json={
+    r = await client.post(f"/api/patients/{pid}/invites", headers=owner, json={
         "email": "locum@example.com", "role": "viewer",
         "expires_at": (utcnow() - timedelta(hours=1)).isoformat()})
     assert r.status_code == 422
@@ -270,8 +268,7 @@ async def test_a_grant_with_no_expiry_is_open_ended(client):
     owner = bearer(await register(client, "owner@example.com"))
     pid = await make_patient(client, owner)
     other = bearer(await register(client, "other@example.com"))
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "other@example.com", "role": "viewer"})
+    await share(pid, "other@example.com", "viewer")
     assert (await client.get(f"/api/patients/{pid}", headers=other)).status_code == 200
 
 
@@ -365,8 +362,7 @@ async def test_mfa_is_recommended_once_an_account_reaches_another_record(client)
     await make_patient(client, nurse)  # their own record: one grant, no prompt
 
     assert (await client.get("/api/auth/me", headers=nurse)).json()["mfa_recommended"] is False
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "nurse@example.com", "role": "nurse"})
+    await share(pid, "nurse@example.com", "nurse")
     assert (await client.get("/api/auth/me", headers=nurse)).json()["mfa_recommended"] is True
 
 

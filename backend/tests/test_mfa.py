@@ -18,7 +18,7 @@ from app.security import (
     new_recovery_codes,
     take_recovery_code,
 )
-from tests.conftest import next_code, signup
+from tests.conftest import next_code, share, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -167,9 +167,6 @@ async def test_take_recovery_code_consumes_exactly_one():
 
 # --- enforcement -------------------------------------------------------------
 
-async def share(client, owner_h, pid, email):
-    await client.post(f"/api/patients/{pid}/access", headers=owner_h,
-                      json={"email": email, "role": "clinician"})
 
 
 async def setup_shared(client):
@@ -177,7 +174,7 @@ async def setup_shared(client):
     pid = (await client.post("/api/patients", headers=owner,
                              json={"display_name": "Shared"})).json()["id"]
     other = await register(client, "clin@example.com")
-    await share(client, owner, pid, "clin@example.com")
+    await share(pid, "clin@example.com", "clinician")
     return owner, other, pid
 
 

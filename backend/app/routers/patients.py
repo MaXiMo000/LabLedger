@@ -45,15 +45,6 @@ class PatientOut(BaseModel):
     locked: bool = False
 
 
-class AccessIn(BaseModel):
-    """Give another account access to this record."""
-
-    email: EmailStr
-    role: Role = "viewer"
-    # For a locum covering a shift. None is open-ended.
-    expires_at: datetime | None = None
-
-
 class AccessOut(BaseModel):
     """One person's reach into this record."""
 
@@ -171,80 +162,6 @@ async def list_access(
     ]
 
 
-@router.post("/{patient_id}/access", response_model=AccessOut,
-             status_code=status.HTTP_201_CREATED)
-async def add_access(
-    body: AccessIn,
-    patient: Patient = Depends(access.require_patient(access.CAN_MANAGE, "update", "access")),
-    user: User = Depends(current_user),
-):
-    """Grant another account access to this record."""
-    target = await User.find_one(User.email == body.email)
-    if target is None:
-        # Do not reveal whether an email has an account here.
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "No account with that email")
-
-    # Typing your own address into a form that says "give someone access" reads
-    # as adding a person, not as changing your own role — but it lands on the
-    # same grant, and the role it lands with is whatever the picker happened to
-    # be showing. That is how an owner demotes themselves to viewer by accident.
-    if target.id == user.id:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            "You already have access to this record. To change your own role, "
-            "ask another owner.",
-        )
-
-    if body.expires_at is not None and body.expires_at <= utcnow():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
-                            "Expiry is in the past")
-
-    granted = await access.grant(target.id, patient.id, body.role,
-                                 granted_by=user.id, expires_at=body.expires_at)
-    return AccessOut(
-        user_id=str(target.id), email=target.email, role=granted.role,
-        granted_at=granted.granted_at, revoked_at=None,
-        expires_at=granted.expires_at,
-    )
-
-
-class TransferIn(BaseModel):
-    """Hand this record to another account."""
-
-    email: EmailStr
-
-
-@router.post("/{patient_id}/transfer", response_model=PatientOut)
-async def transfer_ownership(
-    body: TransferIn,
-    patient: Patient = Depends(access.require_patient(access.CAN_MANAGE, "update", "access")),
-    user: User = Depends(current_user),
-):
-    """Make somebody else the owner, and step down to clinician.
-
-    Without this, handing a record over means granting owner and asking the
-    other person to demote you — which only works while you are both available
-    and willing. A record whose owner has left was recoverable only by editing
-    the database, which had to be done once already.
-
-    The order matters: the new owner is promoted *before* the old one steps
-    down, so the record is never momentarily ownerless even if the second write
-    fails. Stepping down to clinician rather than out entirely keeps the
-    clinical access somebody handing over a record almost always still needs;
-    leaving completely is then one revoke away, and possible because there is
-    now another owner to permit it.
-    """
-    target = await User.find_one(User.email == body.email.lower())
-    if target is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "No account with that email")
-    if target.id == user.id:
-        raise HTTPException(status.HTTP_409_CONFLICT, "You already own this record")
-
-    await access.grant(target.id, patient.id, "owner", granted_by=user.id)
-    await access.grant(user.id, patient.id, "clinician", granted_by=user.id)
-    return _out(patient, "clinician")
-
-
 @router.get("/{patient_id}/export")
 async def export_patient(
     patient: Patient = Depends(access.require_patient(access.CAN_MANAGE, "download")),
@@ -299,10 +216,13 @@ async def export_patient(
 # --- invitations -------------------------------------------------------------
 
 class InviteIn(BaseModel):
-    """Offer access to an address that has no account yet."""
+    """Offer access to this record to an address."""
 
     email: EmailStr
     role: Role = "viewer"
+    # For a locum covering a shift: when the access ends once accepted. None
+    # is open-ended.
+    expires_at: datetime | None = None
 
 
 class InviteOut(BaseModel):
@@ -313,6 +233,9 @@ class InviteOut(BaseModel):
     role: Role
     invited_at: datetime
     expires_at: datetime
+    access_expires_at: datetime | None = None
+    # Ownership offered as a handover: the inviter steps down on acceptance.
+    hands_over: bool = False
     link: str | None = None
     # Whether the invitation email actually went, at creation. None on the
     # listing, where the question is not being asked. The link is returned
@@ -329,7 +252,24 @@ async def invite(
     patient: Patient = Depends(access.require_patient(access.CAN_MANAGE, "create", "invite")),
     user: User = Depends(current_user),
 ):
-    """Create an invitation link for an address with no account.
+    """Offer access to this record to an address, as a link it must accept.
+
+    Every grant is an offer. Granting outright gave a stranger's record to
+    any account that happened to hold the address, unasked; and answering 404
+    for an unknown address and 201 for a known one told any owner who holds an
+    account here. Now the answer is the same either way, and access begins only
+    when somebody signed in as that confirmed address accepts.
+    """
+    if body.expires_at is not None and body.expires_at <= utcnow():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Expiry is in the past")
+    return await _offer(patient, user, body.email, body.role, access_expires_at=body.expires_at)
+
+
+async def _offer(
+    patient: Patient, user: User, email: str, role: Role,
+    access_expires_at: datetime | None = None, hands_over: bool = False,
+) -> InviteOut:
+    """Create an invitation, mail its link, and return the link once.
 
     The link is returned once and never stored in the clear: a link that could
     be re-read from the invitation list would be a standing key sitting next to
@@ -337,45 +277,73 @@ async def invite(
     `emailed` says whether that worked — the send is best-effort, so the owner
     still needs the copy in hand when it did not.
     """
-    email = body.email.lower()
-
-    # Already has an account: grant directly rather than making them accept an
-    # invitation to something they could simply be given.
-    if await User.find_one(User.email == email):
+    email = email.lower()
+    # Typing your own address into a form that says "give someone access"
+    # reads as adding a person, but would land on your own grant with whatever
+    # role the picker showed. Refusing it reveals nothing: it is your address.
+    if email == user.email.lower():
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            "That address already has an account. Grant access to it directly.",
+            "You already have access to this record. To change your own role, "
+            "ask another owner.",
         )
 
-    existing = await Invite.find_one(
+    # Re-inviting replaces the outstanding offer rather than adding a second:
+    # two live links to the same record is one more than anybody can track.
+    await Invite.find(
         Invite.email == email, Invite.patient_id == patient.id,
         Invite.claimed_at == None,  # noqa: E711
-    )
-    if existing:
-        # Re-inviting replaces the outstanding offer rather than adding a
-        # second: two live links to the same record is one more than anybody
-        # can keep track of.
-        await existing.delete()
+    ).delete()
 
     token, token_hash = new_refresh_token()
-    row = Invite(email=email, patient_id=patient.id, role=body.role,
-                 token_hash=token_hash, invited_by=user.id)
+    row = Invite(email=email, patient_id=patient.id, role=role, token_hash=token_hash,
+                 invited_by=user.id, access_expires_at=access_expires_at,
+                 hands_over=hands_over)
     await row.insert()
-    # Sent *and* returned. The link is the only copy, so if the send fails the
-    # owner still has something to pass on by hand rather than an invitation
-    # that exists but can never be delivered.
+    link = f"{settings.frontend_url}/invite/{token}"
     emailed = await mailer.send_invitation(
-        to_email=email, inviter_email=user.email, role=row.role,
-        invite_url=f"{settings.frontend_url}/invite/{token}",
+        to_email=email, inviter_email=user.email, role=row.role, invite_url=link,
         expires_on=row.expires_at.strftime("%d %B %Y"),
     )
+    return _invite_out(row, link=link, emailed=emailed)
 
+
+def _invite_out(row: Invite, link: str | None = None, emailed: bool | None = None) -> InviteOut:
     return InviteOut(
-        id=str(row.id), email=row.email, role=row.role,
-        invited_at=row.created_at, expires_at=row.expires_at,
-        link=f"{settings.frontend_url}/invite/{token}",
-        emailed=emailed,
+        id=str(row.id), email=row.email, role=row.role, invited_at=row.created_at,
+        expires_at=row.expires_at, access_expires_at=row.access_expires_at,
+        hands_over=row.hands_over, link=link, emailed=emailed,
     )
+
+
+class TransferIn(BaseModel):
+    """Offer this record's ownership to another address."""
+
+    email: EmailStr
+
+
+@router.post("/{patient_id}/transfer", response_model=InviteOut,
+             status_code=status.HTTP_201_CREATED)
+async def transfer_ownership(
+    body: TransferIn,
+    patient: Patient = Depends(access.require_patient(access.CAN_MANAGE, "create", "invite")),
+    user: User = Depends(current_user),
+):
+    """Offer ownership to somebody else; on acceptance, step down to clinician.
+
+    Without this, handing a record over means granting owner and asking the
+    other person to demote you — which only works while you are both available
+    and willing. A record whose owner has left was recoverable only by editing
+    the database, which had to be done once already.
+
+    It is an offer, like every grant: nobody becomes the owner of a stranger's
+    record without agreeing to, and the answer is the same whether the address
+    has an account or not. The caller stays an owner until it is accepted, so
+    the record is never ownerless; then they become a clinician, which keeps
+    the clinical access somebody handing over a record almost always still
+    needs. Leaving completely is one revoke away after that.
+    """
+    return await _offer(patient, user, body.email, "owner", hands_over=True)
 
 
 @router.get("/{patient_id}/invites", response_model=list[InviteOut])
@@ -388,11 +356,7 @@ async def list_invites(
         Invite.claimed_at == None,  # noqa: E711
         {"expires_at": {"$gt": utcnow()}},
     ).to_list()
-    return [
-        InviteOut(id=str(i.id), email=i.email, role=i.role,
-                  invited_at=i.created_at, expires_at=i.expires_at)
-        for i in rows
-    ]
+    return [_invite_out(i) for i in rows]
 
 
 @router.delete("/{patient_id}/invites/{invite_id}",

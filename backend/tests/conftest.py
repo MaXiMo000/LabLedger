@@ -8,13 +8,15 @@ os.environ["ENV"] = "test"
 
 import pytest
 import pytest_asyncio
-from beanie import init_beanie
+from beanie import PydanticObjectId, init_beanie
 from httpx import ASGITransport, AsyncClient
 from motor.motor_asyncio import AsyncIOMotorClient
 
+from app import access
 from app.config import settings
 from app.db import DOCUMENT_MODELS
 from app.main import app
+from app.models.user import User
 from app.security import TOTP_STEP, totp_at
 
 TEST_DB = "labledger_test"
@@ -144,6 +146,16 @@ async def signup(client, email, name=None, password=PASSWORD) -> dict:
     """Create a signed-in account through the API. Returns its auth headers."""
     r = await signup_response(client, email, name, password)
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+async def share(patient_id, email, role="viewer", expires_at=None) -> None:
+    """Give an existing account a live grant, as accepting an invitation would.
+
+    Setup for tests about what a grant allows. How a grant is offered and
+    accepted is test_invites.py's subject, and goes through the API there.
+    """
+    user = await User.find_one(User.email == email)
+    await access.grant(user.id, PydanticObjectId(patient_id), role, expires_at=expires_at)
 
 
 @pytest_asyncio.fixture
