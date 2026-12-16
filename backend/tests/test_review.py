@@ -161,7 +161,7 @@ async def test_cannot_confirm_another_users_observation(client):
 # --- search: the backstop must be able to reach any code -------------------
 
 async def test_search_finds_codes_by_name(client):
-    h, pid, _ = await setup_doc(client)
+    h, _, _ = await setup_doc(client)
     hits = (await client.get("/api/review/loinc/search?q=ferritin", headers=h)).json()
     assert any(x["loinc_code"] == "2276-4" for x in hits)
 
@@ -169,7 +169,7 @@ async def test_search_finds_codes_by_name(client):
 async def test_search_reaches_codes_the_cascade_would_never_auto_match(client):
     """40k codes are excluded from auto-matching. If a human could not reach
     them here, the review queue would be a dead end, not a backstop."""
-    h, pid, _ = await setup_doc(client)
+    h, _, _ = await setup_doc(client)
     hits = (await client.get("/api/review/loinc/search?q=galactose&limit=50", headers=h)).json()
     assert hits
     assert any(not x["auto_matchable"] for x in hits)

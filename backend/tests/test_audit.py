@@ -142,7 +142,7 @@ async def test_trail_is_scoped_to_the_caller(client):
     a, pid_a = await signed_in(client, "owner@example.com")
     await with_document(client, a, pid_a)
 
-    b, pid_b = await signed_in(client, "other@example.com")
+    b, _ = await signed_in(client, "other@example.com")
     mine = (await client.get("/api/audit", headers=b)).json()
     assert all(e["actor_email"] == "other@example.com" for e in mine)
 
@@ -162,7 +162,7 @@ async def test_trail_is_newest_first(client):
 
 async def test_no_route_can_alter_the_log(client):
     """Append-only is enforced by there being nothing to call."""
-    h, pid = await signed_in(client)
+    h, _ = await signed_in(client)
     for method in ("post", "put", "patch", "delete"):
         r = await getattr(client, method)("/api/audit", headers=h)
         assert r.status_code in (404, 405)

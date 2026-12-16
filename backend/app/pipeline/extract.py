@@ -175,6 +175,7 @@ def _plausible_name(name: str) -> bool:
 
 
 def clean_token(tok: str) -> str:
+    """Drop "See Note" lines and "(calc)" marks, and spell "> OR =" as "≥"."""
     t = " ".join(line for line in tok.splitlines() if not _SEE_NOTE.fullmatch(line.strip()))
     t = _CALC.sub(" ", t)
     for pattern, symbol in _OR_EQUAL:
@@ -183,9 +184,12 @@ def clean_token(tok: str) -> str:
 
 
 def _split_range_unit(t: str) -> tuple[str, str] | None:
-    """"65-99 mg/dL" or "<5.7 % of total Hgb": a range followed by a unit,
-    which may be several words. The range is the shortest leading run of
-    words that is a range; the rest must look like a unit."""
+    """Split a range from the unit printed after it, if that is what this is.
+
+    "65-99 mg/dL" or "<5.7 % of total Hgb": a range followed by a unit, which
+    may be several words. The range is the shortest leading run of words that
+    is a range; the rest must look like a unit.
+    """
     words = t.split(" ")
     for k in range(1, min(len(words), 4)):
         left, right = " ".join(words[:k]), " ".join(words[k:])

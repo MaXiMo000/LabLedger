@@ -31,7 +31,7 @@ export default function Upload() {
   const inputRef = useRef(null);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const { active, activeId } = usePatient();
+  const { activeId } = usePatient();
 
   const update = (key, patch) =>
     setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
