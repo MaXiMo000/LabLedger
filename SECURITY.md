@@ -25,6 +25,7 @@ The controls the design depends on, all covered by the test suite:
 | Replayed refresh token | ends the session and is logged |
 | Idle | 30 minutes server-side |
 | Second factor | TOTP (RFC 6238), recovery codes, enforced after a grace period |
+| Sign-up | the address is proven before an account exists; Google links only on request, never by address, and still asks for TOTP |
 | Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — a refusal never confirms a record exists |
 | At rest | PDF bytes, extracted text, DOB, sex, MRN and TOTP secret are AES-256-GCM |

@@ -12,6 +12,7 @@ import pytest
 
 from app.models.audit import AuditEntry
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -20,9 +21,7 @@ PDF = (Path(__file__).parent / "fixtures" / "quest_style.pdf").read_bytes()
 
 async def signed_in(client, email="audit@example.com"):
     """Returns (headers, patient_id)."""
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": "Audit", "password": "correct-horse-battery"})
-    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    h = await signup(client, email, "Audit")
     pid = (await client.post("/api/patients", headers=h,
            json={"display_name": "Subject"})).json()["id"]
     return h, pid
@@ -103,11 +102,12 @@ async def test_confirming_a_mapping_is_recorded(client):
 async def test_sign_in_and_failed_sign_in_are_both_recorded(client):
     """A run of failures against one account is exactly the pattern an audit
     trail exists to surface."""
-    await signed_in(client, "sessions@example.com")
+    await signed_in(client, "sessions@example.com")  # creating it is the first
+    assert await AuditEntry.find(AuditEntry.action == "sign_in").count() == 1
 
     await client.post("/api/auth/login", json={
         "email": "sessions@example.com", "password": "correct-horse-battery"})
-    assert await AuditEntry.find(AuditEntry.action == "sign_in").count() == 1
+    assert await AuditEntry.find(AuditEntry.action == "sign_in").count() == 2
 
     await client.post("/api/auth/login", json={
         "email": "sessions@example.com", "password": "wrong-password-here"})

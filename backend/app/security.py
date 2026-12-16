@@ -76,6 +76,39 @@ def decode_access_token(token: str) -> dict:
     )
 
 
+# ---------- sign-up links ----------
+#
+# A registration proves nothing until its owner opens the link mailed to the
+# address, so nothing is stored until then: the link itself carries the address
+# and the name, signed, and the account is created when it comes back. Its own
+# audience, so a sign-up link is never an access token and the reverse.
+
+SIGNUP_AUDIENCE = "labledger:signup"
+
+
+def create_signup_token(email: str, name: str) -> str:
+    """Sign a sign-up link's token. Lives as long as a password-reset link."""
+    now = datetime.now(UTC)
+    return jwt.encode(
+        {
+            "email": email,
+            "name": name,
+            "aud": SIGNUP_AUDIENCE,
+            "iat": now,
+            "exp": now + timedelta(minutes=settings.password_reset_ttl_min),
+        },
+        settings.jwt_secret,
+        algorithm=ALGORITHM,
+    )
+
+
+def decode_signup_token(token: str) -> dict:
+    """Verify a sign-up token. Raises jwt.PyJWTError when forged, expired or foreign."""
+    return jwt.decode(
+        token, settings.jwt_secret, algorithms=[ALGORITHM], audience=SIGNUP_AUDIENCE
+    )
+
+
 # ---------- refresh tokens (opaque, hashed at rest, rotated on every use) ----------
 
 def new_refresh_token() -> tuple[str, str]:

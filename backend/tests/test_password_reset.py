@@ -13,6 +13,7 @@ import pytest
 from app.models.session import Session
 from app.models.user import User, utcnow
 from app.security import hash_refresh_token, verify_password
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -35,9 +36,7 @@ def sent(monkeypatch):
 
 async def register(client, email="a@example.com"):
     client.cookies.clear()
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": "A", "password": PASSWORD})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email, password=PASSWORD)
 
 
 def token_from(url):

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api, messageFor } from "../api/client";
 import Modal from "../components/Modal";
 import { useAuth } from "../auth/AuthContext";
@@ -377,6 +378,7 @@ export default function Security() {
       <Devices sessions={sessions} isPending={isPending} />
       <TwoFactor />
       <Password />
+      <GoogleSignIn />
       <YourData />
       {user?.role === "admin" && <AdminTools adminEmail={user.email} />}
     </>
@@ -563,6 +565,70 @@ function Password() {
           </button>
         </div>
       </form>
+    </section>
+  );
+}
+
+/**
+ * Connecting Google: on request, from here, and nowhere else.
+ *
+ * Google used to be linked to whichever account already held the same
+ * address, which let whoever registered that address first keep a way in. It
+ * is now linked only from a signed-in session, after the password, and then
+ * through Google's own consent screen. The callback sends the browser back
+ * here with `?google=linked` or `?google=taken`.
+ */
+function GoogleSignIn() {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState(null);
+
+  const link = useMutation({
+    mutationFn: () => api.post("/auth/google/link", { password }),
+    // A full navigation: the OAuth handshake is a chain of redirects.
+    onSuccess: () => window.location.assign("/api/auth/google"),
+    onError: (e) => setError(messageFor(e)),
+  });
+
+  return (
+    <section className="sec__block">
+      <div className="sec__head">
+        <h2 className="sec__h">Google sign-in</h2>
+      </div>
+      {user?.google_linked ? (
+        <p className="sec__note" role={params.get("google") === "linked" ? "status" : undefined}>
+          Connected. You can sign in with Google as well as your password.
+        </p>
+      ) : (
+        <form
+          className="sec__enrol"
+          onSubmit={(e) => { e.preventDefault(); setError(null); link.mutate(); }}
+        >
+          <p className="sec__note">
+            Not connected. Connecting lets you sign in with Google too. Your
+            password confirms it is you, then Google asks which account to use.
+          </p>
+          {params.get("google") === "taken" && (
+            <p className="field__error" role="alert">
+              That Google account is already connected to another LabLedger account.
+            </p>
+          )}
+          <label className="field">
+            <span className="field__label">Password</span>
+            <input
+              className="field__input" type="password" autoComplete="current-password"
+              value={password} onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          {error && <p className="field__error" role="alert">{error}</p>}
+          <div className="sec__actions">
+            <button className="btn btn--quiet" disabled={!password || link.isPending}>
+              {link.isPending ? "Checking…" : "Connect Google"}
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   );
 }

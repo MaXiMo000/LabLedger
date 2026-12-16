@@ -2,10 +2,12 @@ import logging
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
+import jwt
 from authlib.integrations.starlette_client import OAuth, OAuthError
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
+from pymongo.errors import DuplicateKeyError
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
@@ -22,6 +24,8 @@ from app.models.session import ROTATION_GRACE, Session, device_label, idle_cutof
 from app.models.user import User, utcnow
 from app.security import (
     create_access_token,
+    create_signup_token,
+    decode_signup_token,
     decrypt_str,
     encrypt_field,
     hash_password,
@@ -63,10 +67,24 @@ if settings.google_client_id and settings.google_client_secret:
 # ---------- schemas ----------
 
 class RegisterIn(BaseModel):
-    """New account with an email and password."""
+    """Start an account: the address to confirm, and the name to give it."""
 
     email: EmailStr
     name: str = Field(min_length=1, max_length=100)
+
+
+class RegisterOut(BaseModel):
+    """The same answer for every address."""
+
+    detail: str
+    # Only where `settings.echo_links` holds: the link the email would carry.
+    link: str | None = None
+
+
+class CompleteIn(BaseModel):
+    """The sign-up link's token, and the password its owner chooses."""
+
+    token: str = Field(min_length=1, max_length=2000)
     # 12 chars minimum; bcrypt caps at 72 bytes and silently ignores the rest.
     password: str = Field(min_length=12, max_length=72)
 
@@ -97,6 +115,7 @@ class UserOut(BaseModel):
     dob: date | None = None
     sex_at_birth: str | None = None
     has_password: bool
+    google_linked: bool = False
     mfa_enabled: bool = False
     # True once the account reaches a record it did not create. Now enforced
     # after `MFA_GRACE_DAYS` — see `access._require_second_factor`. Sign-in
@@ -167,6 +186,7 @@ async def to_user_out(user: User) -> UserOut:
         dob=date.fromisoformat(dob_raw) if dob_raw else None,
         sex_at_birth=decrypt_str(user.sex_at_birth_enc),
         has_password=user.password_hash is not None,
+        google_linked=user.google_sub is not None,
         mfa_enabled=user.mfa_enabled,
         mfa_recommended=reaches_others and not user.mfa_enabled,
         mfa_deadline=(
@@ -293,19 +313,65 @@ async def _session_from_cookie(ll_refresh: str | None) -> Session | None:
 
 # ---------- email + password ----------
 
-@router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
+CHECK_INBOX = "Check your inbox: we have sent a link to finish creating your account."
+
+# Asked of an account made before addresses were confirmed, at its next sign-in.
+CONFIRM_ADDRESS = "Confirm your email address first. We have sent a link to it."
+
+
+@router.post("/register", response_model=RegisterOut,
+             status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit("5/hour")
-async def register(request: Request, body: RegisterIn, response: Response):
-    """Create an account and open a session."""
-    if await User.find_one(User.email == body.email):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
-    user = User(
-        email=body.email,
-        name=body.name,
-        password_hash=hash_password(body.password),
-    )
-    await user.insert()
-    return await _issue_session(user, response, request)
+async def register(request: Request, body: RegisterIn):  # noqa: ARG001 - slowapi requires `request` in the signature
+    """Mail a link that finishes creating an account. One answer for every address.
+
+    The password is chosen *after* the address is proven, on the page the link
+    opens. Taking it here is what made pre-hijacking work: anyone could register
+    somebody else's address with a password of their own, and when the real
+    owner later arrived through Google the two were merged, stranger's password
+    included. Now nothing is stored until the link comes back, and the account
+    is created then, verified, with a password its owner chose.
+
+    An address that already has an account is sent a reset link instead, so its
+    owner still has a way in. The response is identical either way: answering
+    409 for a known address told anyone who asked who holds a record here.
+    """
+    user = await User.find_one(User.email == body.email)
+    if user is None:
+        link = f"{settings.frontend_url}/welcome/{create_signup_token(body.email, body.name)}"
+        await mailer.send_signup_link(body.email, link)
+    else:
+        link = await _send_reset_link(user)
+    return RegisterOut(detail=CHECK_INBOX, link=link if settings.echo_links else None)
+
+
+@router.post("/register/complete", response_model=TokenOut,
+             status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/hour")
+async def complete_registration(request: Request, body: CompleteIn, response: Response):
+    """Create the account a sign-up link describes, and open a session.
+
+    409 for an address that has an account by now reveals nothing: only the
+    holder of a link mailed to that address can ask.
+    """
+    try:
+        claims = decode_signup_token(body.token)
+    except jwt.PyJWTError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "This link is no longer valid. Start again from Create account.") from None
+    taken = HTTPException(status.HTTP_409_CONFLICT,
+                          "That address already has an account. Sign in, or reset your password.")
+    if await User.find_one(User.email == claims["email"]):
+        raise taken
+    user = User(email=claims["email"], name=claims["name"],
+                password_hash=hash_password(body.password), email_verified_at=utcnow())
+    try:
+        await user.insert()
+    except DuplicateKeyError:  # the same link opened twice at once
+        raise taken from None
+    out = await _issue_session(user, response, request)
+    await record("sign_in", "session", actor=user)
+    return out
 
 
 # Distinct message so the client knows to ask for a code rather than to treat
@@ -348,6 +414,16 @@ async def login(
         # is the signal an audit trail exists to surface.
         await record("sign_in_failed", "session", actor=user)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
+
+    if user.email_verified_at is None:
+        # An account from before addresses were confirmed: nothing shows its
+        # address belongs to whoever set this password. The reset link goes to
+        # the mailbox, and using it confirms the address and ends every
+        # session. Not resent while one is live, so a stranger who knows the
+        # password cannot use this to fill the owner's inbox.
+        if not user.reset_expires_at or user.reset_expires_at < utcnow():
+            await _send_reset_link(user)
+        raise HTTPException(status.HTTP_403_FORBIDDEN, CONFIRM_ADDRESS)
 
     if user.mfa_enabled:
         # Checked only once the password has verified, so the challenge never
@@ -579,18 +655,25 @@ async def request_password_reset(
     Signing in with Google keeps working — a password is added, not swapped in.
     """
     user = await User.find_one(User.email == body.email.lower())
-    if user is None:
-        return
+    if user is not None:
+        await _send_reset_link(user)
 
+
+async def _send_reset_link(user: User) -> str:
+    """Store a fresh reset token, mail its link, and return the link.
+
+    One at a time: a newer link replaces an older one, so a link forwarded or
+    left in a mailbox stops working the moment another is asked for.
+    """
     token, token_hash = new_refresh_token()
     user.reset_token_hash = token_hash
     user.reset_expires_at = utcnow() + timedelta(minutes=settings.password_reset_ttl_min)
     await user.save()
 
-    await mailer.send_password_reset(
-        user.email, f"{settings.frontend_url}/reset/{token}"
-    )
+    link = f"{settings.frontend_url}/reset/{token}"
+    await mailer.send_password_reset(user.email, link)
     await record("update", "account", str(user.id), actor=user)
+    return link
 
 
 @router.post("/password/reset/confirm", status_code=status.HTTP_204_NO_CONTENT)
@@ -619,6 +702,9 @@ async def confirm_password_reset(
     user.password_hash = hash_password(body.new_password)
     user.reset_token_hash = None
     user.reset_expires_at = None
+    # Using the link proves the mailbox, and the password is now one its
+    # holder chose: the two things an unconfirmed account was missing.
+    user.email_verified_at = user.email_verified_at or utcnow()
     # The second factor stays on. A reset proves control of the mailbox, which
     # is exactly the thing MFA exists to not be sufficient on its own.
     await user.save()
@@ -770,11 +856,14 @@ async def claim_invite(
     has no access to that patient yet — that is the entire point — and every
     route under the patient prefix begins by proving they do.
 
-    Both halves are required. The link alone is not enough, since registration
-    does not verify addresses; the address alone is not enough, since the token
-    is unguessable. Expired, spent and forged all answer 404 alike, so a wrong
-    token cannot be told apart from a used one.
+    Both halves are required: the link, which is unguessable, and an account
+    whose confirmed address it was sent to. Expired, spent and forged all
+    answer 404 alike, so a wrong token cannot be told apart from a used one.
     """
+    if user.email_verified_at is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            "Confirm your email address first: sign in again for a link.",
+                            headers={"X-Credential-Valid": "1"})
     row = await Invite.find_one(Invite.token_hash == hash_refresh_token(body.token))
     if row is None or not row.pending:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "This invitation is no longer valid")
@@ -985,7 +1074,31 @@ async def admin_reset_mfa(body: AdminResetIn, admin: User = Depends(admin_user))
     await record("update", "account", str(target.id), actor=admin)
 
 
-# ---------- Google OAuth (same client as Quiz-App, second redirect URI) ----------
+# ---------- Google OAuth ----------
+#
+# Google signs somebody in only as the account that Google identity is linked
+# to, found by Google's subject id and never by email. An address match alone
+# links nothing: that was the second half of a pre-hijack, where whoever had
+# registered the address first kept their password on the merged account.
+# Linking is something a signed-in user asks for, from Security, after proving
+# their password. And Google is a first factor, not a second: an account with
+# TOTP on is asked for its code here exactly as at the password sign-in.
+
+# How long a half-finished Google sign-in or link may wait. Held in the signed
+# session cookie, which itself expires after ten minutes.
+GOOGLE_STEP_SECONDS = 300
+
+
+def _fresh(request: Request, key: str) -> str | None:
+    """Take a pending Google step from the session, if it is recent enough."""
+    value, started = request.session.pop(key, None), request.session.pop(f"{key}_at", 0)
+    return value if value and utcnow().timestamp() - started < GOOGLE_STEP_SECONDS else None
+
+
+def _pending(request: Request, key: str, value: str) -> None:
+    request.session[key] = value
+    request.session[f"{key}_at"] = int(utcnow().timestamp())
+
 
 @router.get("/google")
 async def google_login(request: Request):
@@ -995,39 +1108,119 @@ async def google_login(request: Request):
     return await oauth.google.authorize_redirect(request, settings.google_callback_url)
 
 
+class GoogleLinkIn(BaseModel):
+    """Proof, before linking, that the account's owner is the one asking."""
+
+    password: str | None = Field(default=None, max_length=72)
+
+
+@router.post("/google/link", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("10/minute")
+async def google_link(
+    request: Request, body: GoogleLinkIn, user: User = Depends(current_user),
+):
+    """Mark this browser's next Google sign-in as linking to this account.
+
+    The password is required, as it is for changing it: a linked Google account
+    is a permanent way in, which a borrowed session must not be able to add.
+    The browser then follows `/api/auth/google`, and the callback links.
+    """
+    if user.google_sub is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Google is already connected")
+    if user.password_hash is not None and not verify_password(
+        body.password or "", user.password_hash
+    ):
+        await record("sign_in_failed", "session", actor=user)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Password is wrong",
+                            headers={"X-Credential-Valid": "1"})
+    _pending(request, "link_uid", str(user.id))
+
+
 @router.get("/google/callback")
 async def google_callback(request: Request):
-    """Complete the OAuth exchange and open a session.
+    """Complete the OAuth exchange: link, sign in, or ask for the second factor.
 
     Redirects with no token in the URL: query strings end up in server logs.
     """
     if "google" not in oauth._clients:
         raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "Google OAuth not configured")
+    signin = f"{settings.frontend_url}/signin"
     try:
         token = await oauth.google.authorize_access_token(request)
     except OAuthError:
-        return RedirectResponse(f"{settings.frontend_url}/login?error=oauth")
+        return RedirectResponse(f"{signin}?error=oauth")
 
     info = token.get("userinfo") or {}
     email, sub = info.get("email"), info.get("sub")
-    if not email or not sub:
-        return RedirectResponse(f"{settings.frontend_url}/login?error=oauth")
+    # An unverified address is only a claim, from whoever typed it into Google.
+    if not email or not sub or info.get("email_verified") is not True:
+        return RedirectResponse(f"{signin}?error=oauth")
+    owner = await User.find_one(User.google_sub == sub)
 
-    user = await User.find_one(User.email == email)
-    if user is None:
-        user = User(email=email, name=info.get("name") or email.split("@")[0], google_sub=sub)
-        await user.insert()
-    elif user.google_sub is None:
+    if link_uid := _fresh(request, "link_uid"):
+        user = await User.get(link_uid)
+        here = await _same_device(request.cookies.get(REFRESH_COOKIE), user) if user else None
+        if here is None:
+            return RedirectResponse(f"{signin}?error=oauth")
+        security = f"{settings.frontend_url}/app/security"
+        if owner is not None and owner.id != user.id:
+            return RedirectResponse(f"{security}?google=taken")
         user.google_sub = sub
+        await user.save()
+        await record("update", "account", str(user.id), actor=user)
+        return RedirectResponse(f"{security}?google=linked")
+
+    user = owner
+    if user is None:
+        if await User.find_one(User.email == email):
+            # An account with this address exists and is not linked to this
+            # Google identity. Linking it here is the merge being prevented.
+            return RedirectResponse(f"{signin}?error=google_link")
+        user = User(email=email, name=info.get("name") or email.split("@")[0],
+                    google_sub=sub, email_verified_at=utcnow())
+        await user.insert()
+    elif user.email_verified_at is None:
+        user.email_verified_at = utcnow()
+        await user.save()
+
+    if user.mfa_enabled:
+        _pending(request, "mfa_uid", str(user.id))
+        return RedirectResponse(f"{signin}?step=code")
 
     # No token in the URL: set the refresh cookie and let the SPA call
     # /refresh on mount. Access tokens in query strings end up in server logs.
-    # No MFA challenge here: Google performed the authentication, including
-    # whatever second factor the account carries there.
     response = RedirectResponse(f"{settings.frontend_url}/auth/callback")
     await _issue_session(user, response, request,
                          session=await _same_device(request.cookies.get(REFRESH_COOKIE), user))
+    await record("sign_in", "session", actor=user)
     return response
+
+
+@router.post("/google/code", response_model=TokenOut)
+@limiter.limit("10/minute")
+async def google_code(request: Request, body: MfaCodeIn, response: Response):
+    """Finish a Google sign-in with the account's second factor.
+
+    Takes a TOTP or a recovery code, through the same per-account cooldown as
+    every other code check. A wrong code keeps the step open for another try.
+    """
+    uid = request.session.get("mfa_uid")
+    started = request.session.get("mfa_uid_at", 0)
+    fresh = uid and utcnow().timestamp() - started < GOOGLE_STEP_SECONDS
+    user = await User.get(uid) if fresh else None
+    if user is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED,
+                            "This sign-in has expired. Continue with Google again.")
+    try:
+        await _spend_second_factor(user, body.code)
+    except HTTPException:
+        await record("sign_in_failed", "session", actor=user)
+        raise
+    _fresh(request, "mfa_uid")  # spent: one code, one session
+    out = await _issue_session(user, response, request,
+                               session=await _same_device(request.cookies.get(REFRESH_COOKIE), user))
+    await record("sign_in", "session", actor=user)
+    return out
 
 
 # ---------- profile ----------

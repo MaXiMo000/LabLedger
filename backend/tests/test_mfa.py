@@ -19,6 +19,7 @@ from app.security import (
     take_recovery_code,
     totp_at,
 )
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -27,9 +28,7 @@ PASSWORD = "correct-horse-battery"
 
 async def register(client, email="a@example.com"):
     client.cookies.clear()
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": email.split("@")[0], "password": PASSWORD})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email, password=PASSWORD)
 
 
 def code_for(secret):

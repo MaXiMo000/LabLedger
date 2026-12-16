@@ -21,6 +21,7 @@ import pytest
 from app.models.user import User, utcnow
 from app.security import totp_at
 from app.throttle import CODE_ATTEMPT_LIMIT
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -29,9 +30,7 @@ PASSWORD = "correct-horse-battery"
 
 async def register(client, email="a@example.com"):
     client.cookies.clear()
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": email.split("@")[0], "password": PASSWORD})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email, password=PASSWORD)
 
 
 def code_for(secret):

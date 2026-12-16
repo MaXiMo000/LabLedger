@@ -184,6 +184,7 @@ locum covering a shift. Ownership can be transferred.
 | Stolen cookie | a replayed refresh token ends the session and is logged |
 | Idle | 30 min server-side; the client clears the screen a minute earlier |
 | Second factor | TOTP (RFC 6238), QR or typed key, recovery codes, enforced after a grace period |
+| Sign-up | the address is proven before an account exists; Google links only on request, never by address, and still asks for TOTP |
 | Guessing | per-IP limits *and* a per-account cooldown on wrong codes |
 | Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — never confirm someone else's record exists |

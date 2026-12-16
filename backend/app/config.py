@@ -75,6 +75,9 @@ class Settings(BaseSettings):
     emailjs_private_key: str | None = None
     emailjs_template_reset: str | None = None
     emailjs_template_invite: str | None = None
+    # The link that finishes creating an account. Falls back to the reset
+    # template, which carries the same kind of link, until one is made for it.
+    emailjs_template_signup: str | None = None
     password_reset_ttl_min: int = 30
 
     @property
@@ -82,6 +85,15 @@ class Settings(BaseSettings):
         """True when a real send is possible."""
         return bool(self.emailjs_service_id and self.emailjs_public_key
                     and self.emailjs_private_key)
+
+    @property
+    def echo_links(self) -> bool:
+        """True when emailed links are returned to the caller instead.
+
+        Only outside production and only while no mail can be sent, so the
+        sign-up and reset flows can still be finished on a development machine.
+        """
+        return not self.is_prod and not self.mail_configured
 
     @property
     def is_test(self) -> bool:

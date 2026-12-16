@@ -4,12 +4,10 @@
 user to point at. So the offer is its own record, and becomes an `Access` the
 moment it is accepted.
 
-**Why a token and not just the email.** Registration does not verify email
-addresses — nothing in this system can send mail. If an invitation were claimed
-by matching the address alone, then learning that `nurse@ward.example` had been
-invited would be enough: register that address first, and the record is yours.
-The token closes that, and accepting still requires the invited address, so an
-attacker needs both the link and the mailbox.
+**Why a token and not just the email.** Two independent proofs are better than
+one: the token shows the link was received, and accepting also requires an
+account whose address is confirmed and matches the invitation. An attacker
+needs both the link and the mailbox.
 
 Stored as a hash, for the reason refresh tokens are: a leaked database must not
 be a set of working keys.

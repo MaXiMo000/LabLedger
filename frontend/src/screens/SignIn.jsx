@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api, messageFor } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import IntervalRail from "../components/IntervalRail";
@@ -32,15 +32,27 @@ const PROOF = [
 // credentials were wrong, and the two must not look the same to the user.
 const MFA_REQUIRED = "Verification code required";
 
+// Where the Google callback sends a sign-in it would not complete.
+const GOOGLE_ERRORS = {
+  oauth: "Google sign-in did not finish. Try again.",
+  google_link:
+    "An account already uses that address. Sign in with your password, then connect Google under Security.",
+};
+
 export default function SignIn() {
+  const [params] = useSearchParams();
+  // Google has signed this person in and the account has a second factor on:
+  // the callback holds the sign-in open for the code and nothing else.
+  const googleCode = params.get("step") === "code";
   const [mode, setMode] = useState("in"); // in | up
   const [form, setForm] = useState({ email: "", name: "", password: "", code: "" });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(GOOGLE_ERRORS[params.get("error")] ?? null);
   const [busy, setBusy] = useState(false);
-  const [needsCode, setNeedsCode] = useState(false);
+  const [needsCode, setNeedsCode] = useState(googleCode);
   const [forgot, setForgot] = useState(null);  // null | "asking" | "sent"
+  const [sent, setSent] = useState(null);  // the answer to "create an account"
 
-  const { signIn, register } = useAuth();
+  const { signIn, register, establish } = useAuth();
   const navigate = useNavigate();
   // Where the user was going before they were sent here. An invitation link
   // lands on /signin, and dropping them at /app afterwards would strand them
@@ -55,8 +67,16 @@ export default function SignIn() {
     setBusy(true);
     setError(null);
     try {
-      if (creating) await register(form.email, form.name, form.password);
-      else await signIn(form.email, form.password, form.code || undefined);
+      if (creating) {
+        setSent(await register(form.email, form.name));
+        return;
+      }
+      if (googleCode) {
+        const { data } = await api.post("/auth/google/code", { code: form.code });
+        await establish(data.access_token);
+      } else {
+        await signIn(form.email, form.password, form.code || undefined);
+      }
       navigate(from, { replace: true });
     } catch (err) {
       const message = messageFor(err);
@@ -84,78 +104,94 @@ export default function SignIn() {
           </h1>
           <p className="signin__sub">
             {creating
-              ? "Your reports are encrypted before they are stored. Only accounts you grant access to can read them."
-              : "Your reports are encrypted at rest and private to the records you can reach."}
+              ? "We email you a link to confirm the address, and you choose a password there. Your reports are encrypted before they are stored."
+              : googleCode
+                ? "Google has signed you in. This account also asks for its second factor."
+                : "Your reports are encrypted at rest and private to the records you can reach."}
           </p>
 
-          <form onSubmit={submit} noValidate className="stack signin__form">
-            {creating && (
-              <label className="field">
-                <span className="field__label">Name</span>
-                <input
-                  className="field__input"
-                  value={form.name}
-                  onChange={set("name")}
-                  autoComplete="name"
-                  required
-                />
-              </label>
-            )}
+          {sent ? (
+            <div className="stack signin__form" role="status">
+              <p className="signin__sub">{sent.detail}</p>
+              {/* Only from a server with no mail configured, outside production. */}
+              {sent.link && (
+                <p className="field__hint">
+                  Mail is not set up on this server, so here is the link it would
+                  have sent: <a href={sent.link}>continue creating the account</a>.
+                </p>
+              )}
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate className="stack signin__form">
+              {creating && (
+                <label className="field">
+                  <span className="field__label">Name</span>
+                  <input
+                    className="field__input"
+                    value={form.name}
+                    onChange={set("name")}
+                    autoComplete="name"
+                    required
+                  />
+                </label>
+              )}
 
-            <label className="field">
-              <span className="field__label">Email</span>
-              <input
-                className="field__input"
-                type="email"
-                value={form.email}
-                onChange={set("email")}
-                autoComplete="email"
-                required
-              />
-            </label>
+              {!googleCode && (
+                <label className="field">
+                  <span className="field__label">Email</span>
+                  <input
+                    className="field__input"
+                    type="email"
+                    value={form.email}
+                    onChange={set("email")}
+                    autoComplete="email"
+                    required
+                  />
+                </label>
+              )}
 
-            <label className="field">
-              <span className="field__label">Password</span>
-              <input
-                className="field__input"
-                type="password"
-                value={form.password}
-                onChange={set("password")}
-                autoComplete={creating ? "new-password" : "current-password"}
-                minLength={creating ? 12 : undefined}
-                required
-              />
-              {creating && <span className="field__hint">At least 12 characters.</span>}
-            </label>
+              {!creating && !googleCode && (
+                <label className="field">
+                  <span className="field__label">Password</span>
+                  <input
+                    className="field__input"
+                    type="password"
+                    value={form.password}
+                    onChange={set("password")}
+                    autoComplete="current-password"
+                    required
+                  />
+                </label>
+              )}
 
-            {needsCode && (
-              <label className="field">
-                <span className="field__label">Verification code</span>
-                <input
-                  className="field__input num"
-                  value={form.code}
-                  onChange={set("code")}
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  // Appears mid-flow, in response to a submit the user just
-                  // made — the cursor belongs in it.
-                  autoFocus
-                  required
-                />
-                <span className="field__hint">
-                  The six digits from your authenticator app.
-                </span>
-              </label>
-            )}
+              {needsCode && (
+                <label className="field">
+                  <span className="field__label">Verification code</span>
+                  <input
+                    className="field__input num"
+                    value={form.code}
+                    onChange={set("code")}
+                    autoComplete="one-time-code"
+                    // Nine, not six: a recovery code (XXXX-XXXX) goes in here too.
+                    maxLength={9}
+                    // Appears mid-flow, in response to a submit the user just
+                    // made — the cursor belongs in it.
+                    autoFocus
+                    required
+                  />
+                  <span className="field__hint">
+                    The six digits from your authenticator app, or a recovery code.
+                  </span>
+                </label>
+              )}
 
-            {error && <p className="field__error" role="alert">{error}</p>}
+              {error && <p className="field__error" role="alert">{error}</p>}
 
-            <button className="btn btn--primary signin__submit" disabled={busy}>
-              {busy ? "Working…" : creating ? "Create account" : "Sign in"}
-            </button>
-          </form>
+              <button className="btn btn--primary signin__submit" disabled={busy}>
+                {busy ? "Working…" : creating ? "Email me a link" : "Sign in"}
+              </button>
+            </form>
+          )}
 
           <div className="signin__or"><span>or</span></div>
 
@@ -203,7 +239,7 @@ export default function SignIn() {
             <button
               type="button"
               className="signin__toggle"
-              onClick={() => { setMode(creating ? "in" : "up"); setError(null); }}
+              onClick={() => { setMode(creating ? "in" : "up"); setError(null); setSent(null); }}
             >
               {creating ? "Sign in" : "Create one"}
             </button>

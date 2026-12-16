@@ -14,6 +14,7 @@ from app.models.patient import Access, Patient
 from app.models.session import Session
 from app.models.user import User
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -24,9 +25,7 @@ PDF = (Path(__file__).parent / "fixtures" / "quest_style.pdf").read_bytes()
 
 async def register(client, email="a@example.com"):
     client.cookies.clear()
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": email.split("@")[0], "password": PASSWORD})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email, password=PASSWORD)
 
 
 async def login(client, email="a@example.com", password=PASSWORD):

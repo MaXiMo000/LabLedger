@@ -110,6 +110,9 @@ services:
         sync: false
       - key: EMAILJS_TEMPLATE_INVITE
         sync: false
+      # Finishes creating an account; falls back to the reset template if unset.
+      - key: EMAILJS_TEMPLATE_SIGNUP
+        sync: false
       - key: ARQ_QUEUE_NAME
         value: labledger:jobs
       # Runs the arq worker inside this process, because Render has no Free

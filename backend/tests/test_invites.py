@@ -16,6 +16,7 @@ import pytest
 from app.models.invite import Invite
 from app.models.patient import Access
 from app.models.user import User, utcnow
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -24,9 +25,7 @@ PASSWORD = "correct-horse-battery"
 
 async def register(client, email):
     client.cookies.clear()  # each account is its own browser
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": email.split("@")[0], "password": PASSWORD})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email, password=PASSWORD)
 
 
 async def make_patient(client, h, name="Subject"):
@@ -261,3 +260,25 @@ async def test_accepting_is_recorded_against_the_patient(client):
     grant = await Access.find_one(Access.role == "nurse")
     owner_user = await User.find_one(User.email == "owner@example.com")
     assert grant.granted_by == owner_user.id
+
+
+async def test_an_unconfirmed_account_cannot_accept(client):
+    """An invitation is claimed by address, so the address has to be proven:
+    an account from before addresses were confirmed is asked to confirm first."""
+    from app.models.session import Session
+    from app.security import create_access_token
+
+    owner = await register(client, "owner@example.com")
+    pid = await make_patient(client, owner)
+    link = (await invite(client, owner, pid, "legacy@example.com")).json()["link"]
+
+    legacy = User(email="legacy@example.com", name="Legacy")
+    await legacy.insert()
+    session = Session(user_id=legacy.id, refresh_hash="x")
+    await session.insert()
+    h = {"Authorization": "Bearer " + create_access_token(str(legacy.id), "user", str(session.id))}
+
+    r = await client.post("/api/auth/invites/claim", headers=h, json={"token": token_of(link)})
+    assert r.status_code == 403
+    assert r.headers.get("x-credential-valid") == "1"
+    assert await Access.find_one(Access.user_id == legacy.id) is None

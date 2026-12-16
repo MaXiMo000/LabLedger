@@ -13,6 +13,7 @@ from beanie import PydanticObjectId
 from app.models.patient import Access
 from app.models.user import User
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -20,9 +21,7 @@ PDF = (Path(__file__).parent / "fixtures" / "quest_style.pdf").read_bytes()
 
 
 async def make_user(client, email):
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": email.split("@")[0], "password": "correct-horse-battery"})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email)
 
 
 async def make_patient(client, h, name="Subject"):

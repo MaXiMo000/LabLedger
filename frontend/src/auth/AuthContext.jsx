@@ -72,12 +72,11 @@ export function AuthProvider({ children }) {
     [establish]
   );
 
+  // Starts an account and nothing more: the password is chosen on the page
+  // the emailed link opens, which is what proves the address is theirs.
   const register = useCallback(
-    async (email, name, password) => {
-      const { data } = await api.post("/auth/register", { email, name, password });
-      return establish(data.access_token);
-    },
-    [establish]
+    async (email, name) => (await api.post("/auth/register", { email, name })).data,
+    []
   );
 
   const signOut = useCallback(async () => {

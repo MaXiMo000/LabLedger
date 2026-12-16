@@ -95,6 +95,7 @@ export default function App() {
             {/* Public: the whole point is that the invitee has no access yet. */}
             <Route path="/invite/:token" element={<Invite />} />
             <Route path="/reset/:token" element={<ResetPassword />} />
+            <Route path="/welcome/:token" element={<ResetPassword welcome />} />
             <Route path="/privacy" element={<Privacy />} />
 
             <Route

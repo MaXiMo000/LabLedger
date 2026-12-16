@@ -73,10 +73,7 @@ async def test_the_list_is_scoped_to_the_account(client, account):
     await with_data(client, h, pid)
     await confirm_something_wrong(client, h, pid)
 
-    other = await client.post("/api/auth/register", json={
-        "email": "other@example.com", "name": "Other",
-        "password": "correct-horse-battery"})
-    oh = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    oh = await signup(client, "other@example.com", "Other")
     assert (await client.get("/api/review/aliases", headers=oh)).json() == []
 
 
@@ -141,10 +138,7 @@ async def test_another_accounts_alias_is_404(client, account):
     await confirm_something_wrong(client, h, pid)
     alias = (await client.get("/api/review/aliases", headers=h)).json()[0]
 
-    other = await client.post("/api/auth/register", json={
-        "email": "other@example.com", "name": "Other",
-        "password": "correct-horse-battery"})
-    oh = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    oh = await signup(client, "other@example.com", "Other")
 
     assert (await client.patch(f"/api/review/aliases/{alias['id']}", headers=oh,
                                json={"loinc_code": FERRITIN})).status_code == 404

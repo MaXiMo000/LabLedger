@@ -14,6 +14,7 @@ import pytest
 
 from app.pipeline.derived import derive, egfr
 from app.pipeline.units import CANONICAL
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -212,8 +213,6 @@ async def test_the_endpoint_says_why_an_egfr_is_missing(client, account):
 
 async def test_derived_values_need_access_like_everything_else(client, account):
     h, pid = account
-    other = await client.post("/api/auth/register", json={
-        "email": "other@example.com", "name": "O", "password": "correct-horse-battery"})
-    oh = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    oh = await signup(client, "other@example.com", "O")
     assert h
     assert (await client.get(f"/api/observations/{pid}/derived", headers=oh)).status_code == 404

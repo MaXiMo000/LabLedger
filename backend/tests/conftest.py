@@ -106,11 +106,26 @@ async def client():
 PASSWORD = "correct-horse-battery"
 
 
+async def signup_response(client, email, name=None, password=PASSWORD, headers=None):
+    """Register, then open the emailed link and choose a password, through the API.
+
+    Returns the completion response, which carries the access token and sets
+    the refresh cookie. The link comes back in the register response because
+    the test environment has no mail configured (`settings.echo_links`).
+    """
+    r = await client.post("/api/auth/register", json={
+        "email": email, "name": name or email.split("@")[0]})
+    assert r.status_code == 202, r.text
+    token = r.json()["link"].rsplit("/", 1)[1]
+    done = await client.post("/api/auth/register/complete", headers=headers,
+                             json={"token": token, "password": password})
+    assert done.status_code == 201, done.text
+    return done
+
+
 async def signup(client, email, name=None, password=PASSWORD) -> dict:
     """Create a signed-in account through the API. Returns its auth headers."""
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": name or email.split("@")[0], "password": password})
-    assert r.status_code == 201, r.text
+    r = await signup_response(client, email, name, password)
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 

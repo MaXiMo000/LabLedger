@@ -38,7 +38,7 @@ from app.db import close_db, init_db
 from app.models.document import LabDocument
 from app.models.loinc import LoincEntry
 from app.models.patient import Patient
-from app.models.user import User
+from app.models.user import User, utcnow
 from app.security import encrypt_field, hash_password
 from app.worker import process_document
 
@@ -57,7 +57,9 @@ async def main() -> None:
         if await User.find_one(User.email == EMAIL):
             print("demo account already present")
         else:
-            user = User(email=EMAIL, name="Demo", password_hash=hash_password(PASSWORD))
+            # Confirmed by fiat: example.com is reserved, so no mail could reach it.
+            user = User(email=EMAIL, name="Demo", password_hash=hash_password(PASSWORD),
+                        email_verified_at=utcnow())
             await user.insert()
             patient = Patient(
                 display_name="Sample Patient",

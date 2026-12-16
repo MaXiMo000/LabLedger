@@ -17,6 +17,7 @@ from app.models.patient import Access
 from app.models.session import Session, device_label
 from app.models.user import User, utcnow
 from app.security import create_access_token, totp_at, verify_totp
+from tests.conftest import signup_response
 
 pytestmark = pytest.mark.asyncio
 
@@ -24,12 +25,7 @@ PASSWORD = "correct-horse-battery"
 
 
 async def register(client, email="a@example.com", **headers):
-    r = await client.post(
-        "/api/auth/register",
-        json={"email": email, "name": email.split("@")[0], "password": PASSWORD},
-        headers=headers or None,
-    )
-    return r
+    return await signup_response(client, email, password=PASSWORD, headers=headers or None)
 
 
 def bearer(r):

@@ -10,6 +10,7 @@ from app.models.document import LabDocument
 from app.models.observation import Observation
 from app.security import decrypt_field
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -36,9 +37,7 @@ def _unique_pdf() -> bytes:
 
 async def account(client, email="doc@example.com"):
     """Register an account owning one patient. Returns (headers, patient_id)."""
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": "Tester", "password": "correct-horse-battery"})
-    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    h = await signup(client, email, "Tester")
     p = await client.post("/api/patients", headers=h,
                           json={"display_name": "Subject", "dob": "1996-04-12",
                                 "sex_at_birth": "M"})
