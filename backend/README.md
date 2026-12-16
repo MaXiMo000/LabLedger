@@ -34,6 +34,7 @@ PDF ─┬─ extract.py ──► raw rows (name, value, unit, ref range, speci
      │
      ├─ mapping.py ──► LOINC code
      │   stage 0  alias            confirmed lookup           conf 1.00  auto
+     │   stage 0.5 curated         hand-checked common names  conf 0.98  auto
      │   stage 1  exact            primary LOINC name         conf 0.95  auto
      │   stage 1b related_corrob.  related name + specimen + unit  0.85  REVIEW
      │   stage 2  narrowing        specimen → SYSTEM axis     (not a decision)

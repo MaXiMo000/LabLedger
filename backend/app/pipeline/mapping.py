@@ -1,13 +1,16 @@
 """Resolve a printed lab test name to a LOINC code.
 
-Deterministic first; the LLM only ever sees the residue.
+Deterministic first; the LLM only ever sees the residue. Six stages can
+decide a row; narrowing is a filter between two of them, not a decision.
 
-    stage 0  alias           user-confirmed lookup           conf 1.00
-    stage 1  exact           exact hit on a LOINC name       conf 0.95
-    stage 2  narrowing       specimen -> SYSTEM axis         (not a decision)
-    stage 3  narrowed_fuzzy  rapidfuzz over the narrow set   conf = f(score)
-    stage 4  llm             multiple choice, see llm.py     conf 0.85
-             unmapped        -> review queue
+    stage 0    alias                 user-confirmed lookup            conf 1.00
+    stage 0.5  curated               hand-checked common names        conf 0.98
+    stage 1    exact                 exact hit on a LOINC name        conf 0.95
+    stage 1b   related_corroborated  related name + specimen + unit   conf 0.85, reviewed
+    stage 2    narrowing             specimen -> SYSTEM axis          (not a decision)
+    stage 3    narrowed_fuzzy        rapidfuzz over the narrow set    conf = f(score)
+    stage 4    llm                   multiple choice, see llm.py      conf 0.85, reviewed
+               unmapped              -> review queue
 
 Two invariants hold throughout:
 
@@ -15,7 +18,7 @@ Two invariants hold throughout:
    the wider set when it empties the candidate list, because a filter that
    silently removes the right code turns a solvable row into a wrong one.
 2. Nothing is auto-accepted for an analyte on CRITICAL_COMPONENTS unless it
-   came from stage 0 or 1. Confidence is a statistical instrument and these
+   came from an alias, the curated list or an exact name. Confidence is a statistical instrument and these
    failures are categorical -- see should_force_review().
 """
 
@@ -337,9 +340,9 @@ def _score(norm: str, entries: list[LoincEntry], unit: str | None) -> list[Candi
 def should_force_review(stage: str, component: str | None) -> bool:
     """Categorical override on top of the confidence floor.
 
-    Stages 0 and 1 are exact and trusted. Anything probabilistic -- fuzzy or
-    LLM -- is not auto-accepted for an analyte that drives dosing, no matter
-    how confident it claims to be.
+    Alias, curated and exact matches are exact and trusted. Anything
+    probabilistic -- fuzzy or LLM -- is not auto-accepted for an analyte that
+    drives dosing, no matter how confident it claims to be.
     """
     if stage in ("alias", "curated", "exact"):
         return False

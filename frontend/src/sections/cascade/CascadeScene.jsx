@@ -6,7 +6,7 @@ import { STAGES } from "./stages";
 /**
  * The cascade as depth.
  *
- * Five plates recede into Z, one per stage. The token — the printed lab name —
+ * One plate per stage, receding into Z. The token — the printed lab name —
  * travels back through the plates that do not match it and comes to rest on
  * the one that does. Depth is the argument: you can see how far a name has to
  * travel before something catches it, and that the model plate is the last and

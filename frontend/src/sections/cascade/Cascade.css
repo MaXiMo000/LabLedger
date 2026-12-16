@@ -133,6 +133,8 @@
 /* A passed stage recedes; the holding stage takes the accent and the weight.
    The word "held" carries it too — never colour alone. */
 .stage--passed .stage__name { color: var(--ink-faint); font-weight: 400; }
+/* Past the stage that held the name: it never got this far. */
+.stage--unreached { opacity: 0.55; }
 .stage--caught .stage__name { color: var(--accent); }
 .stage--caught .stage__mark { color: var(--accent); }
 .stage--caught .stage__n    { color: var(--accent); }
