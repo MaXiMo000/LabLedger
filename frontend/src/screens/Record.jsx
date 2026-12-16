@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api, messageFor } from "../api/client";
 import Modal from "../components/Modal";
 import Select from "../components/Select";
@@ -595,6 +596,26 @@ export default function Record() {
   const { active } = usePatient();
 
   if (!active) return <p className="muted">Loading record…</p>;
+
+  // Shared with this account and its second factor is overdue: the server
+  // withholds the details and refuses every route under the record, so say
+  // why here instead of rendering a page of "Not set".
+  if (active.locked) {
+    return (
+      <>
+        <header className="screen__head">
+          <div>
+            <p className="eyebrow">Record</p>
+            <h1 className="screen__title">{active.display_name}</h1>
+          </div>
+        </header>
+        <p className="rec__locked">
+          This record is shared with you. Turn on two-factor authentication
+          under <Link to="/app/security">Security</Link> to open it again.
+        </p>
+      </>
+    );
+  }
 
   const isOwner = active.role === "owner";
 

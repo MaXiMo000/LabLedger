@@ -13,13 +13,20 @@ and none of them reachable afterwards. The cascade was not the weak part. The
 confirmation step had no undo.
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from beanie import PydanticObjectId
 
+from app import access
+from app.config import settings
 from app.models.alias import Alias
+from app.models.audit import AuditEntry
 from app.models.observation import Observation
+from app.models.user import User, utcnow
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -180,3 +187,47 @@ async def test_forgetting_really_forgets(client, account):
     await client.delete(f"/api/review/aliases/{alias['id']}", headers=h)
 
     assert await Alias.find_one(Alias.loinc_code == SERINE) is None
+
+
+# --- records shared with the caller ------------------------------------------
+
+async def _clinician_alias_on_shared_record(client, account):
+    """A clinician who did not create the record teaches it a wrong name."""
+    h, pid = account
+    await with_data(client, h, pid)
+    ch = await signup(client, "clin@example.com")
+    clin = await User.find_one(User.email == "clin@example.com")
+    await access.grant(clin.id, PydanticObjectId(pid), "clinician")
+    item = await confirm_something_wrong(client, ch, pid)
+    alias_id = (await client.get("/api/review/aliases", headers=ch)).json()[0]["id"]
+    return ch, clin, pid, item, alias_id
+
+
+async def test_re_coding_a_shared_record_needs_the_second_factor(client, account):
+    """Correcting or forgetting an alias rewrites results on every record it
+    decided. On a record shared with the caller that is reaching it, so past
+    the deadline it is refused exactly as opening the record is, and nothing
+    is half-rewritten."""
+    ch, clin, _, item, alias_id = await _clinician_alias_on_shared_record(client, account)
+    clin.mfa_required_since = utcnow() - timedelta(days=settings.mfa_grace_days + 1)
+    await clin.save()
+
+    r = await client.patch(f"/api/review/aliases/{alias_id}", headers=ch,
+                           json={"loinc_code": FERRITIN})
+    assert r.status_code == 403
+    assert (await client.delete(f"/api/review/aliases/{alias_id}", headers=ch)).status_code == 403
+
+    assert (await Alias.get(alias_id)).loinc_code == SERINE
+    assert (await Observation.get(item["observation_id"])).loinc_code == SERINE
+
+
+async def test_re_coding_a_shared_record_is_in_its_trail(client, account):
+    ch, clin, pid, _, alias_id = await _clinician_alias_on_shared_record(client, account)
+    r = await client.patch(f"/api/review/aliases/{alias_id}", headers=ch,
+                           json={"loinc_code": FERRITIN})
+    assert r.status_code == 200, r.text
+    assert await AuditEntry.find_one(
+        AuditEntry.patient_id == PydanticObjectId(pid), AuditEntry.actor_id == clin.id,
+        AuditEntry.action == "confirm", AuditEntry.resource == "observation",
+        AuditEntry.resource_id == None,  # noqa: E711 - the record-level entry, not the row's
+    ) is not None

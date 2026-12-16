@@ -275,7 +275,7 @@ says so. Silence is how a missing point becomes an invisible error.
 | Idle | 30 min server-side (configurable); the client locks a minute earlier |
 | Second factor | TOTP, RFC 6238, secret encrypted at rest |
 | Cross-app replay | tokens carry `aud=labledger`; a Quiz-App token is rejected here |
-| Ownership | enforced in `repo.py` at the query layer, never per-handler |
+| Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — never confirm someone else's id exists |
 | At rest | PDF bytes, extracted text, DOB and sex, TOTP secret — AES-256-GCM |
 | Logs | ids only. Never filenames: `oncology_panel.pdf` is a diagnosis |

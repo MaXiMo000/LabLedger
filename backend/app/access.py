@@ -1,23 +1,36 @@
 """Resolving what a user may do with a patient's record.
 
-One function decides it, and every route asks that function. The alternative —
+One gate decides it, and every route goes through that gate. The alternative —
 each handler checking roles itself — produces a permission matrix that is
 implicit, untestable, and wrong in exactly one place.
+
+The gate does three things, always together and always in this order: it
+resolves the caller's reach at the role the action needs, enforces the second
+factor on records shared with them, and writes the audit entry. Splitting them
+is how the patient list once returned decrypted dates of birth for every shared
+record with neither of the last two. The entry is written when access is
+granted, before the handler runs: it records that the record was reached for
+that purpose, so a change that then fails validation still appears, which is
+the safe direction for a trail to be wrong in.
 
 The failure mode is always **404, never 403**. Telling a caller "you lack
 permission for patient 6a80…" confirms that patient exists, which is itself a
 disclosure: in a small clinic, knowing a particular person has a record is
 sometimes the whole secret. An unreachable patient is indistinguishable from a
-non-existent one.
+non-existent one. The second factor is the one exception, explained at
+`_mfa_wall`.
 """
 
 from datetime import datetime, timedelta
 
 from beanie import PydanticObjectId
 from bson.errors import InvalidId
-from fastapi import HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 
+from app.audit import record
 from app.config import settings
+from app.deps import current_user
+from app.models.audit import AuditAction, ResourceType
 from app.models.patient import RANK, Access, Patient, Role
 from app.models.user import User, utcnow
 
@@ -68,10 +81,14 @@ async def role_for(user: User, patient_id: PydanticObjectId) -> Role | None:
     return grant.role if grant else None
 
 
-async def require(user: User, patient_id, minimum: Role = CAN_READ) -> Patient:
-    """Resolve a patient the user may reach at `minimum` role, or 404.
+async def require(
+    user: User, patient_id, minimum: Role, action: AuditAction,
+    resource: ResourceType, resource_id=None,
+) -> Patient:
+    """Pass the gate: reach at `minimum`, the second factor, then the entry.
 
-    Returns the patient so callers do not fetch it twice.
+    Returns the patient so callers do not fetch it twice. The action is not
+    optional, so there is no way to reach a record without saying why.
     """
     pid = _oid(str(patient_id))
     role = await role_for(user, pid)
@@ -80,18 +97,70 @@ async def require(user: User, patient_id, minimum: Role = CAN_READ) -> Patient:
     patient = await Patient.get(pid)
     if patient is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Patient not found")
-    await _require_second_factor(user, patient)
+    if await _second_factor_due(user, patient):
+        raise _mfa_wall()
+    await record(action, resource, resource_id, patient_id=patient.id, actor=user)
     return patient
 
 
-async def _require_second_factor(user: User, patient: Patient) -> None:
-    """Enforce MFA for accounts that reach somebody else's record.
+def require_patient(
+    minimum: Role = CAN_READ,
+    action: AuditAction = "read",
+    resource: ResourceType = "patient",
+    resource_param: str | None = None,
+):
+    """Return the dependency every route under `/{patient_id}` declares.
 
-    Deliberately **403, not 404**, and the one place that rule is inverted.
-    Everywhere else a refusal must not confirm the record exists — but this
-    caller already has a live grant and has been reading the record for days.
-    Hiding it now would read as data loss, and the person would go looking for
-    a bug instead of opening the screen the message names.
+    `resource_param` names a path or query parameter that says more precisely
+    what was touched (a LOINC code, an invitation) for the audit entry.
+    """
+
+    async def gate(
+        patient_id: str, request: Request, user: User = Depends(current_user)
+    ) -> Patient:
+        detail = None
+        if resource_param:
+            detail = (request.path_params.get(resource_param)
+                      or request.query_params.get(resource_param))
+        return await require(user, patient_id, minimum, action, resource,
+                             detail[:64] if detail else None)
+
+    # Read by tests/test_choke_point.py, which walks every route's dependencies.
+    gate.choke_point = (minimum, action, resource)
+    return gate
+
+
+async def reachable_patients(user: User) -> list[tuple[Patient, Role, bool]]:
+    """Every record this user can reach now, as (patient, role, locked).
+
+    The list's version of the gate. `locked` means the second factor is due on
+    that record: it is still listed, so its holder can see what enrolling will
+    restore, but the caller withholds everything the single-record route would
+    refuse. Each record listed is recorded, because a list that names patients
+    is a read of each of them.
+    """
+    roles = {g.patient_id: g.role for g in await live_grants(user)}
+    if not roles:
+        return []
+    patients = await Patient.find({"_id": {"$in": list(roles)}}).to_list()
+    out = [(p, roles[p.id], await _second_factor_due(user, p)) for p in patients]
+    for p in patients:
+        await record("list", "patient", patient_id=p.id, actor=user)
+    return out
+
+
+async def patient_ids_at(user: User, minimum: Role) -> list[PydanticObjectId]:
+    """Every record this user holds a live grant on at `minimum` or above.
+
+    For finding what work spans, never for returning it: a caller that goes on
+    to read or change one of these records passes it through `require` first.
+    """
+    return [g.patient_id for g in await live_grants(user)
+            if RANK[g.role] >= RANK[minimum]]
+
+
+async def _second_factor_due(user: User, patient: Patient) -> bool:
+    """Report whether this account must enrol before reaching this record.
 
     The clock starts at the first such access rather than at the grant, so
     switching the policy on does not lock out every existing grant at once. The
@@ -99,32 +168,43 @@ async def _require_second_factor(user: User, patient: Patient) -> None:
     """
     grace = settings.mfa_grace_days
     if not grace or user.mfa_enabled or patient.created_by == user.id:
-        return
+        return False
 
     if user.mfa_required_since is None:
         user.mfa_required_since = utcnow()
         await user.save()
-        return
+        return False
 
-    if utcnow() - user.mfa_required_since > timedelta(days=grace):
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN,
-            "Two-factor authentication is required to open a record shared with "
-            "you. Turn it on under Security.",
-            # The credential is fine; the *action* is refused. `deps` raises 403
-            # for a token that cannot be used at all, and the client drops the
-            # session on that — correctly. Without this marker it would drop the
-            # session here too, signing the caller out of the Security screen
-            # this message just told them to open, which is the exact lockout
-            # the grace period exists to avoid.
-            headers={"X-Credential-Valid": "1"},
-        )
+    return utcnow() - user.mfa_required_since > timedelta(days=grace)
+
+
+def _mfa_wall() -> HTTPException:
+    """Refuse a shared record until the second factor is on.
+
+    Deliberately **403, not 404**, and the one place that rule is inverted.
+    Everywhere else a refusal must not confirm the record exists — but this
+    caller already has a live grant and has been reading the record for days.
+    Hiding it now would read as data loss, and the person would go looking for
+    a bug instead of opening the screen the message names.
+    """
+    return HTTPException(
+        status.HTTP_403_FORBIDDEN,
+        "Two-factor authentication is required to open a record shared with "
+        "you. Turn it on under Security.",
+        # The credential is fine; the *action* is refused. `deps` raises 403
+        # for a token that cannot be used at all, and the client drops the
+        # session on that — correctly. Without this marker it would drop the
+        # session here too, signing the caller out of the Security screen
+        # this message just told them to open, which is the exact lockout
+        # the grace period exists to avoid.
+        headers={"X-Credential-Valid": "1"},
+    )
 
 
 async def reaches_others(user: User) -> bool:
     """Report whether this account can reach a record it did not create.
 
-    The single definition of "needs a second factor". `_require_second_factor`
+    The single definition of "needs a second factor". `_second_factor_due`
     asks the same question one patient at a time; if the prompt used a
     different rule — say, a count of grants — an account could sit silently
     below the prompt while the deadline it is never warned about arrives.
@@ -135,11 +215,6 @@ async def reaches_others(user: User) -> bool:
     return await Patient.find(
         {"_id": {"$in": ids}, "created_by": {"$ne": user.id}}
     ).count() > 0
-
-
-async def reachable_patient_ids(user: User) -> list[PydanticObjectId]:
-    """Every patient this user can currently see."""
-    return [g.patient_id for g in await live_grants(user)]
 
 
 async def last_owner(patient_id: PydanticObjectId, user_id: PydanticObjectId) -> bool:

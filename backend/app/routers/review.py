@@ -13,13 +13,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from app import access, repo
-from app.audit import record
 from app.data.panels import UNMATCHED_KEY, UNMATCHED_LABEL, panel_for
 from app.deps import current_user
 from app.models.alias import Alias
+from app.models.audit import AuditAction
 from app.models.document import LabDocument
 from app.models.loinc import LoincEntry
 from app.models.observation import Observation
+from app.models.patient import Patient
 from app.models.user import User, utcnow
 from app.pipeline.mapping import Candidate, normalize, resolve
 from app.worker import finalize_values
@@ -152,20 +153,31 @@ async def _rows_for_alias(user: User, alias: Alias) -> list[Observation]:
 
     Scoped by reachability rather than by alias ownership: the alias is the
     user's, but the rows it touched belong to patients, and correcting somebody
-    else's record is not a right that owning an alias confers.
+    else's record is not a right that owning an alias confers. Finding them
+    opens nothing; a caller that changes them passes each record through the
+    gate first, with `_open_for_change`.
     """
-    reachable = []
-    for pid in await access.reachable_patient_ids(user):
-        if await access.role_for(user, pid) in ("clinician", "owner"):
-            reachable.append(pid)
-    if not reachable:
+    ids = await access.patient_ids_at(user, access.CAN_CONFIRM)
+    if not ids:
         return []
-    rows = await Observation.find({"patient_id": {"$in": reachable}}).to_list()
+    rows = await Observation.find({"patient_id": {"$in": ids}}).to_list()
     return [
         o for o in rows
         if normalize(o.raw_name) == alias.normalized_name
         and o.raw_specimen == alias.specimen
     ]
+
+
+async def _open_for_change(user: User, rows: list[Observation], action: AuditAction) -> None:
+    """Pass every record these rows belong to through the gate, before any changes.
+
+    Re-coding a shared record is reaching it, so it needs the second factor
+    exactly as opening it does, and its trail shows who changed it. All of
+    them first: a refusal on the third record must not leave the first two
+    already rewritten.
+    """
+    for patient_id in {o.patient_id for o in rows}:
+        await access.require(user, patient_id, access.CAN_CONFIRM, action, "observation")
 
 
 @router.get("/aliases", response_model=list[AliasOut])
@@ -213,6 +225,7 @@ async def correct_alias(
                             f"Unknown LOINC code: {body.loinc_code}")
 
     affected = await _rows_for_alias(user, alias)
+    await _open_for_change(user, affected, "confirm")
     alias.loinc_code = entry.loinc_num
     alias.last_used_at = utcnow()
     await alias.save()
@@ -230,7 +243,6 @@ async def correct_alias(
 
     for patient_id, rows in by_patient.items():
         await finalize_values(rows, patient_id)
-        await record("confirm", "observation", patient_id=patient_id)
 
     for obs in affected:
         results.append(ReviewResult(
@@ -255,6 +267,7 @@ async def forget_alias(alias_id: str, user: User = Depends(current_user)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such alias")
 
     affected = await _rows_for_alias(user, alias)
+    await _open_for_change(user, affected, "reject")
     await alias.delete()
 
     for obs in affected:
@@ -267,7 +280,6 @@ async def forget_alias(alias_id: str, user: User = Depends(current_user)):
         obs.mapping.confidence = 0.0
         obs.mapping.confirmed_by_user_at = None
         await obs.save()
-        await record("reject", "observation", obs.id, patient_id=obs.patient_id)
 
     for document_id in {o.document_id for o in affected}:
         await _refresh_document(document_id)
@@ -275,16 +287,15 @@ async def forget_alias(alias_id: str, user: User = Depends(current_user)):
 
 @router.get("/{patient_id}", response_model=list[ReviewItem])
 async def queue(
-    patient_id: str,
     limit: int = Query(default=50, ge=1, le=200),
+    patient: Patient = Depends(access.require_patient(access.CAN_READ, "list", "review")),
     user: User = Depends(current_user),
 ):
     """List rows awaiting confirmation for one patient, newest first."""
-    patient, q = await repo.patient_observations(user, patient_id)
-    rows = await q.find(
-        Observation.review_status == "pending"
+    rows = await Observation.find(
+        Observation.patient_id == patient.id,
+        Observation.review_status == "pending",
     ).sort("-collected_at", "+page", "+line_no").limit(limit).to_list()
-    await record("list", "review", patient_id=patient.id)
 
     items: list[ReviewItem] = []
     for obs in rows:
@@ -409,7 +420,7 @@ async def confirm(
     observation_id: str, body: ConfirmIn, user: User = Depends(current_user)
 ):
     """Accept a LOINC code for this row, and remember it for next time."""
-    obs = await repo.get_observation(user, observation_id, access.CAN_CONFIRM)
+    obs = await repo.get_observation(user, observation_id, access.CAN_CONFIRM, "confirm")
     entry = await LoincEntry.find_one(LoincEntry.loinc_num == body.loinc_code)
     if entry is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -449,7 +460,6 @@ async def confirm(
             ).insert()
         alias_written = True
 
-    await record("confirm", "observation", obs.id, patient_id=obs.patient_id)
     doc_status, pending = await _refresh_document(obs.document_id)
     return ReviewResult(
         observation_id=str(obs.id), loinc_code=obs.loinc_code,
@@ -466,7 +476,7 @@ async def reject(observation_id: str, user: User = Depends(current_user)):
     Clears the proposed code rather than keeping it: a rejected guess left on
     the record would still be charted.
     """
-    obs = await repo.get_observation(user, observation_id, access.CAN_CONFIRM)
+    obs = await repo.get_observation(user, observation_id, access.CAN_CONFIRM, "reject")
     obs.loinc_code = None
     obs.loinc_display = None
     obs.canonical_value = None
@@ -477,7 +487,6 @@ async def reject(observation_id: str, user: User = Depends(current_user)):
     obs.mapping.confidence = 0.0
     await obs.save()
 
-    await record("reject", "observation", obs.id, patient_id=obs.patient_id)
     doc_status, pending = await _refresh_document(obs.document_id)
     return ReviewResult(
         observation_id=str(obs.id), loinc_code=None, loinc_display=None,

@@ -25,7 +25,7 @@ The controls the design depends on, all covered by the test suite:
 | Replayed refresh token | ends the session and is logged |
 | Idle | 30 minutes server-side |
 | Second factor | TOTP (RFC 6238), recovery codes, enforced after a grace period |
-| Ownership | enforced in `repo.py` at the query layer, never per-handler |
+| Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — a refusal never confirms a record exists |
 | At rest | PDF bytes, extracted text, DOB, sex, MRN and TOTP secret are AES-256-GCM |
 | Logs | ids only, never filenames — `oncology_panel.pdf` is itself a diagnosis |

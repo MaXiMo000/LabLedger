@@ -87,7 +87,7 @@ in `excluded` with a reason — never silently dropped.
 |---|---|
 | Access token | 15 min, `aud=labledger`, client holds it in memory only |
 | Refresh | httpOnly + SameSite=Lax cookie scoped to `/api/auth`, rotated on every use |
-| Ownership | enforced in `repo.py`, never per-handler; 404 not 403 |
+| Ownership | one gate (`access.require`) for reach, second factor and audit; 404 not 403 |
 | At rest | PDF bytes, extracted text, DOB and sex — AES-256-GCM |
 | Uploads | magic bytes (not extension), 25 MB, 100 pages, SHA-256 dedupe |
 | To Google | test name, unit, specimen. Never the value, date, or patient |

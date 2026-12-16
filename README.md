@@ -185,7 +185,7 @@ locum covering a shift. Ownership can be transferred.
 | Idle | 30 min server-side; the client clears the screen a minute earlier |
 | Second factor | TOTP (RFC 6238), QR or typed key, recovery codes, enforced after a grace period |
 | Guessing | per-IP limits *and* a per-account cooldown on wrong codes |
-| Ownership | enforced in `repo.py` at the query layer, never per-handler |
+| Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — never confirm someone else's record exists |
 | At rest | PDF bytes, extracted text, DOB, sex, MRN, TOTP secret — AES-256-GCM |
 | Logs | ids only. Never a filename: `oncology_panel.pdf` is a diagnosis |
@@ -234,9 +234,9 @@ cd ../frontend && npm install
 backend/app/
   main.py          middleware: security headers, audit context
   deps.py          the only sanctioned way a handler gets a User
-  access.py        who may reach which patient, and the MFA requirement
-  repo.py          the choke point: resolve access, record the access, return data
-  audit.py         append-only trail, written from repo.py not from handlers
+  access.py        the gate: reach, the second factor and the audit entry, together
+  repo.py          reaching a record by a document or observation id, through the gate
+  audit.py         append-only trail, written by the gate rather than by handlers
   throttle.py      per-account cooldown on wrong codes
   security.py      passwords, tokens, field encryption, TOTP, recovery codes
   worker.py        arq job: extract -> map -> finalise

@@ -22,6 +22,9 @@ ResourceType = Literal[
     # The attention view reads every observation a patient has, so it is worth
     # distinguishing in the trail from a single-analyte series read.
     "attention",
+    # The record itself (demographics, export), who can reach it, the offers of
+    # access to it, and its own trail: reading who looked is also a look.
+    "patient", "access", "invite", "audit",
 ]
 
 

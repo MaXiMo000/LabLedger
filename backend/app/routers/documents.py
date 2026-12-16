@@ -7,11 +7,11 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 
 from app import access, repo
-from app.audit import record
 from app.config import settings
 from app.deps import current_user
 from app.models.document import DocStatus, LabDocument
 from app.models.observation import Observation
+from app.models.patient import Patient
 from app.models.user import User
 from app.security import decrypt_field, encrypt_field
 from app.throttle import guard_queue_depth, guard_storage, storage_used
@@ -93,11 +93,11 @@ class DocumentDetail(DocumentOut):
              status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit("30/hour")
 async def upload(
-    request: Request, patient_id: str, file: UploadFile,
+    request: Request, file: UploadFile,
+    patient: Patient = Depends(access.require_patient(access.CAN_UPLOAD, "create", "document")),
     user: User = Depends(current_user),
 ):
     """Accept a PDF for one patient, store it encrypted, and queue it."""
-    patient = await access.require(user, patient_id, access.CAN_UPLOAD)
     # Checked before the body is read: refusing a 25 MB upload after receiving
     # it spends the bandwidth anyway.
     await guard_queue_depth(user)
@@ -139,7 +139,6 @@ async def upload(
         blob_enc=encrypt_field(data),
     )
     await doc.insert()
-    await record("create", "document", doc.id, patient_id=patient.id)
 
     pool = request.app.state.arq
     if pool is None:
@@ -156,10 +155,14 @@ async def upload(
 
 @router.get("/{patient_id}", response_model=list[DocumentOut])
 async def list_documents(
-    patient_id: str, user: User = Depends(current_user), limit: int = 50
+    patient: Patient = Depends(access.require_patient(access.CAN_READ, "list", "document")),
+    limit: int = 50,
 ):
     """List one patient's reports, newest first."""
-    docs = await repo.list_documents(user, patient_id, min(limit, 200))
+    docs = await (
+        LabDocument.find(LabDocument.patient_id == patient.id)
+        .sort("-created_at").limit(min(limit, 200)).to_list()
+    )
     return [DocumentOut.of(d) for d in docs]
 
 
@@ -175,7 +178,9 @@ async def get_document(document_id: str, user: User = Depends(current_user)):
 @router.get("/item/{document_id}/file")
 async def get_file(document_id: str, user: User = Depends(current_user)):
     """Stream the decrypted PDF back to its owner."""
-    doc = await repo.get_document(user, document_id)
+    # The stored PDF carries far more than the extracted rows; taking a copy of
+    # it is the single most sensitive action in the API.
+    doc = await repo.get_document(user, document_id, action="download")
     if doc.blob_enc is None:
         # 410, not 404. The document is right here and its results are on the
         # chart; what is gone is the stored page, disposed of on schedule.
@@ -185,9 +190,6 @@ async def get_file(document_id: str, user: User = Depends(current_user)):
             "The stored PDF for this report has been disposed of under the "
             "retention policy. Its results are unaffected.",
         )
-    # The stored PDF carries far more than the extracted rows; taking a copy of
-    # it is the single most sensitive action in the API.
-    await record("download", "document", doc.id, patient_id=doc.patient_id)
     return Response(
         content=decrypt_field(doc.blob_enc),
         media_type="application/pdf",
@@ -210,7 +212,7 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
     id — so it was the cheaper way to load the worker, and on Render that worker
     shares a process with the API.
     """
-    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD)
+    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD, "reprocess")
     if doc.blob_enc is None:
         # Nothing left to extract from. Re-queueing would mark the document
         # failed a minute later, which looks like a bug rather than a policy.
@@ -222,7 +224,6 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
     await guard_queue_depth(user)
     doc.status, doc.error = "queued", None
     await doc.save()
-    await record("reprocess", "document", doc.id, patient_id=doc.patient_id)
     if pool := request.app.state.arq:
         async with track("queue", "queue"):
             await pool.enqueue_job("process_document", str(doc.id))
@@ -232,7 +233,6 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
 @router.delete("/item/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_document(document_id: str, user: User = Depends(current_user)):
     """Delete a document and cascade to its observations."""
-    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD)
+    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD, "delete")
     await Observation.find(Observation.document_id == doc.id).delete()
     await doc.delete()
-    await record("delete", "document", doc.id, patient_id=doc.patient_id)

@@ -103,6 +103,17 @@ async def client():
     mongo.close()
 
 
+PASSWORD = "correct-horse-battery"
+
+
+async def signup(client, email, name=None, password=PASSWORD) -> dict:
+    """Create a signed-in account through the API. Returns its auth headers."""
+    r = await client.post("/api/auth/register", json={
+        "email": email, "name": name or email.split("@")[0], "password": password})
+    assert r.status_code == 201, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
 @pytest_asyncio.fixture
 async def account(client):
     """A signed-in account owning one empty patient record.
@@ -110,10 +121,7 @@ async def account(client):
     Returns (headers, patient_id). Almost every clinical test needs both now:
     data belongs to a patient, and reaching it needs a grant.
     """
-    r = await client.post("/api/auth/register", json={
-        "email": "owner@example.com", "name": "Owner",
-        "password": "correct-horse-battery"})
-    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    h = await signup(client, "owner@example.com", "Owner")
     p = await client.post("/api/patients", headers=h,
                           json={"display_name": "Test Patient",
                                 "dob": "1996-04-12", "sex_at_birth": "M"})
