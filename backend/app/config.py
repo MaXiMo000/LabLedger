@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     # difference between uploads processing and not. See render.yaml.
     run_worker_in_api: bool = False
 
+    # How many proxies in front of the app append to X-Forwarded-For. The
+    # client address is the entry that many from the right; anything further
+    # left was written by the client. 0 means use the socket's peer address.
+    trusted_proxy_hops: int = 0
+
     llm_confidence_floor: float = 0.80
     log_level: str = "info"
     # Tidewatch dashboard (github.com/MaXiMo000/tidewatch): when set, GET /tidewatch/metrics

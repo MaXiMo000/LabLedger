@@ -133,7 +133,7 @@ LOINC License v5.8 (`data/LOINC_LICENSE.txt`).
 ## Tests
 
 `ENV=test` is set in `conftest.py` before any `app.*` import — it disables the
-per-IP rate limits, which would otherwise put every test in one 127.0.0.1
+rate limits, which would otherwise put every test in one 127.0.0.1
 bucket. The LOINC table is copied into `labledger_test` once per run; without
 it the cascade matches nothing and mapping assertions pass for the wrong reason.
 

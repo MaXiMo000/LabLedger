@@ -185,7 +185,7 @@ locum covering a shift. Ownership can be transferred.
 | Idle | 30 min server-side; the client clears the screen a minute earlier |
 | Second factor | TOTP (RFC 6238), QR or typed key, recovery codes, enforced after a grace period |
 | Sign-up | the address is proven before an account exists; Google links only on request, never by address, and still asks for TOTP |
-| Guessing | per-IP limits *and* a per-account cooldown on wrong codes |
+| Guessing | one Redis-backed limiter (per account when signed in, per proxy-verified address otherwise) *and* a per-account cooldown on wrong codes |
 | Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — never confirm someone else's record exists |
 | Parsing | each PDF in a child process with no secrets, capped in memory and time, tried once |
@@ -240,6 +240,7 @@ backend/app/
   access.py        the gate: reach, the second factor and the audit entry, together
   repo.py          reaching a record by a document or observation id, through the gate
   audit.py         append-only trail, written by the gate rather than by handlers
+  ratelimit.py     the one rate limiter, and whose request it is behind a proxy
   throttle.py      per-account cooldown on wrong codes
   security.py      passwords, tokens, field encryption, TOTP, recovery codes
   worker.py        arq job: extract -> map -> finalise

@@ -3,8 +3,6 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, status
 from pydantic import BaseModel
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 
 from app import access, repo
 from app.config import settings
@@ -13,13 +11,12 @@ from app.models.document import DocStatus, LabDocument
 from app.models.observation import Observation
 from app.models.patient import Patient
 from app.models.user import User
+from app.ratelimit import limiter
 from app.security import decrypt_field, encrypt_field
 from app.throttle import guard_queue_depth, guard_storage, storage_used
 from app.tidewatch_metrics import track
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
-
-limiter = Limiter(key_func=get_remote_address, enabled=not settings.is_test)
 
 PDF_MAGIC = b"%PDF-"
 

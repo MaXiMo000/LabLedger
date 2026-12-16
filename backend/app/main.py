@@ -8,23 +8,20 @@ from arq.worker import Worker
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.audit import set_request_context
 from app.config import settings
 from app.db import close_db, init_db
+from app.ratelimit import client_ip, limiter
 from app.routers import audit, auth, documents, observations, patients, review
 from app.tidewatch_metrics import TidewatchMetrics
 from app.worker import process_document
 
 logging.basicConfig(level=settings.log_level.upper())
 logger = logging.getLogger("labledger")
-
-limiter = Limiter(key_func=get_remote_address)
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -165,7 +162,7 @@ async def security_headers(request, call_next):
     # Set before the route runs, so anything downstream — including repo.py —
     # can attribute an access without being handed the request object.
     set_request_context(
-        ip=request.client.host if request.client else None,
+        ip=client_ip(request),
         user_agent=request.headers.get("user-agent"),
     )
     response = await call_next(request)

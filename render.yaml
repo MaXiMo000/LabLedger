@@ -121,6 +121,15 @@ services:
         value: "true"
       - key: LOG_LEVEL
         value: info
+      # Proxies whose X-Forwarded-For entries the rate limiter and the audit
+      # trail trust, counted from the right (see backend/app/ratelimit.py).
+      # One is Render's own proxy, whose entry cannot be forged by a client.
+      # Requests through the static site's /api rewrite may arrive with one
+      # more hop; if the session list under Security shows a Render address
+      # rather than your own, set this to 2 and allow the API only via that
+      # rewrite, since a direct caller could then forge the extra entry.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
       # Optional: turns on GET /tidewatch/metrics (aggregates only) for the Tidewatch
       # dashboard. Unset = the route does not exist. See backend/app/tidewatch_metrics.py.
       - key: TIDEWATCH_METRICS_TOKEN

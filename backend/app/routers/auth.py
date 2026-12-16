@@ -8,8 +8,6 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 from pymongo.errors import DuplicateKeyError
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 
 from app import access, mailer
 from app.audit import record
@@ -22,6 +20,7 @@ from app.models.observation import Observation
 from app.models.patient import RANK, Access, Patient
 from app.models.session import ROTATION_GRACE, Session, device_label, idle_cutoff
 from app.models.user import User, utcnow
+from app.ratelimit import client_ip, limiter
 from app.security import (
     create_access_token,
     create_signup_token,
@@ -45,9 +44,9 @@ logger = logging.getLogger("labledger.auth")
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-# Credential endpoints are the brute-force surface. Per-IP and deliberately
-# tight: a human logs in a handful of times, a script does not.
-limiter = Limiter(key_func=get_remote_address, enabled=not settings.is_test)
+# Credential endpoints are the brute-force surface, so their limits are
+# deliberately tight: a human signs in a handful of times, a script does not.
+# Anonymous requests are counted per client address; see app/ratelimit.py.
 
 REFRESH_COOKIE = "ll_refresh"
 # Scoped to /api/auth so the cookie is never sent to data endpoints.
@@ -215,7 +214,7 @@ async def _issue_session(
     """
     token, token_hash = new_refresh_token()
     now = utcnow()
-    ip = request.client.host if request and request.client else None
+    ip = client_ip(request) if request else None
     ua = request.headers.get("user-agent") if request else None
 
     if session is None:

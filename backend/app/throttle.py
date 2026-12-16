@@ -1,9 +1,10 @@
 """Slowing down guesses at a six-digit secret.
 
-The per-IP limiter in `routers/auth.py` is the first line and the weaker one:
-it buckets by address, so anything distributed across a handful of hosts walks
-straight past it. This is the second line, and it counts against the *account*,
-which is the thing actually under attack.
+The rate limiter (`app/ratelimit.py`) is the first line and the weaker one for
+sign-in: before a session exists it can only bucket by address, so anything
+distributed across a handful of hosts walks straight past it. This is the
+second line, and it counts against the *account*, which is the thing actually
+under attack.
 
 **Why this guards codes and not passwords.** Locking an account after failed
 passwords hands anyone who knows a clinician's address a way to lock them out
@@ -13,7 +14,7 @@ attempt is different: every route that checks one already requires a live
 session, so an attacker who can trip this lock is someone who already holds the
 account's session. There is nothing left to deny them.
 
-Password attempts stay on the per-IP limiter and in the audit log, where a run
+Password attempts stay on the address limit and in the audit log, where a run
 of `sign_in_failed` against one account is visible to a human without locking
 anybody out of anything.
 """
@@ -69,9 +70,9 @@ async def clear_code_failures(user: User) -> None:
 # not just run up a bill: it competes with request handling on the same event
 # loop and takes the API down with it.
 #
-# The per-IP limiter in `routers/documents.py` is the first line and the weaker
-# one, for the reason at the top of this file — it buckets by address. This
-# counts against the account, which is what the work is done on behalf of.
+# The rate limiter caps how often an account may upload. This caps how much of
+# its work is in flight at once, which is what competes with the API for the
+# machine.
 #
 # **A concurrency cap, not a rate limit.** What needs bounding is how much work
 # is in flight at once, and that is a thing the database already knows: a
