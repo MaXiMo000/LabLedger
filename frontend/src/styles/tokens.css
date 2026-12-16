@@ -20,7 +20,11 @@
   --ink:          #111112;  /* headings, values */
   --ink-body:     #33333a;  /* prose */
   --ink-muted:    #6b6b73;  /* labels, captions */
-  --ink-faint:    #9a9aa1;  /* units, secondary metadata */
+  /* Units, secondary metadata. It was a lighter grey (#9a9aa1, 2.7:1 on the
+     paper), which small text cannot afford: any grey that clears 4.5:1 on
+     every surface here is the muted ink, so it is that, and size and weight
+     carry the hierarchy instead. */
+  --ink-faint:    var(--ink-muted);
 
   /* ---- rules --------------------------------------------------------- */
   --rule:         #e4e3dd;  /* hairlines between rows */
