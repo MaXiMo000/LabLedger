@@ -280,19 +280,22 @@ def totp_at(secret: str, counter: int) -> str:
     return str(code % 10**TOTP_DIGITS).zfill(TOTP_DIGITS)
 
 
-def verify_totp(secret: str, code: str, window: int = 1) -> bool:
-    """Check a code, allowing one step either side for clock drift.
+def verify_totp(secret: str, code: str, window: int = 1) -> int | None:
+    """Return the time step a code is valid for, or None.
 
-    A phone's clock is a real clock and drifts; without the window a correct
-    code fails a few seconds before or after the boundary and the user
-    concludes MFA is broken. Compared in constant time — a code is a secret
-    small enough that timing tells you the digits.
+    One step either side is allowed for clock drift: a phone's clock is a real
+    clock, and without the window a correct code fails a few seconds before or
+    after the boundary and the user concludes MFA is broken. The step is
+    returned so the caller can refuse it a second time (`models/totp.py`).
+    Every candidate is compared, in constant time — a code is a secret small
+    enough that timing tells you the digits.
     """
     code = (code or "").strip()
     if not code.isdigit() or len(code) != TOTP_DIGITS:
-        return False
+        return None
     now = int(datetime.now(UTC).timestamp()) // TOTP_STEP
-    return any(
-        hmac.compare_digest(totp_at(secret, now + drift), code)
-        for drift in range(-window, window + 1)
-    )
+    matched = None
+    for step in range(now - window, now + window + 1):
+        if hmac.compare_digest(totp_at(secret, step), code):
+            matched = step
+    return matched

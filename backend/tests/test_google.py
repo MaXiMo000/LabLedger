@@ -10,16 +10,13 @@ Google is stubbed at the client: these tests drive the real callback with the
 claims Google would return.
 """
 
-import time
-
 import pytest
 from fastapi.responses import RedirectResponse
 
 from app.models.session import Session
 from app.models.user import User
 from app.routers.auth import REFRESH_COOKIE, oauth
-from app.security import totp_at
-from tests.conftest import PASSWORD, signup
+from tests.conftest import PASSWORD, next_code, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -57,7 +54,7 @@ def landed(r) -> str:
 
 async def enrol(client, h) -> str:
     secret = (await client.post("/api/auth/mfa/setup", headers=h)).json()["secret"]
-    code = totp_at(secret, int(time.time()) // 30)
+    code = next_code(secret)
     assert (await client.post("/api/auth/mfa/enable", headers=h,
                               json={"code": code})).status_code == 200
     return secret
@@ -108,8 +105,7 @@ async def test_google_does_not_skip_the_second_factor(client, google):
 
     wrong = await client.post("/api/auth/google/code", json={"code": "000000"})
     assert wrong.status_code == 401
-    # A step on from the one used to enrol: a code is good once.
-    code = totp_at(secret, int(time.time()) // 30 + 1)
+    code = next_code(secret)  # the next one: the enrolment code is spent
     ok = await client.post("/api/auth/google/code", json={"code": code})
     assert ok.status_code == 200, ok.text
     assert ok.json()["access_token"] and ok.cookies.get(REFRESH_COOKIE)

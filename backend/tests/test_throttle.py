@@ -13,15 +13,13 @@ throttle — which is the half that matters anyway, since the per-IP bucket is
 distributed around trivially.
 """
 
-import time
 from datetime import timedelta
 
 import pytest
 
 from app.models.user import User, utcnow
-from app.security import totp_at
 from app.throttle import CODE_ATTEMPT_LIMIT
-from tests.conftest import signup
+from tests.conftest import next_code, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -33,14 +31,12 @@ async def register(client, email="a@example.com"):
     return await signup(client, email, password=PASSWORD)
 
 
-def code_for(secret):
-    return totp_at(secret, int(time.time()) // 30)
 
 
 async def enrol(client, h):
     setup = (await client.post("/api/auth/mfa/setup", headers=h)).json()
     r = await client.post("/api/auth/mfa/enable", headers=h,
-                          json={"code": code_for(setup["secret"])})
+                          json={"code": next_code(setup["secret"])})
     assert r.status_code == 200, r.text
     return setup["secret"]
 
@@ -74,7 +70,7 @@ async def test_the_lockout_holds_even_for_the_correct_code(client):
         await wrong(client, h)
 
     r = await client.post("/api/auth/mfa/disable", headers=h,
-                          json={"code": code_for(secret)})
+                          json={"code": next_code(secret)})
     assert r.status_code == 429
 
     # And MFA is still on: the lockout did not half-apply.
@@ -93,7 +89,7 @@ async def test_the_lockout_expires(client):
     await user.save()
 
     r = await client.post("/api/auth/mfa/disable", headers=h,
-                          json={"code": code_for(secret)})
+                          json={"code": next_code(secret)})
     assert r.status_code == 200
 
 
@@ -107,7 +103,7 @@ async def test_a_correct_code_clears_the_count(client):
         await wrong(client, h)
 
     r = await client.post("/api/auth/mfa/recovery", headers=h,
-                          json={"code": code_for(secret)})
+                          json={"code": next_code(secret)})
     assert r.status_code == 200
 
     user = await User.find_one(User.email == "a@example.com")

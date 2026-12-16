@@ -17,7 +17,7 @@ from app.models.patient import Access
 from app.models.session import Session, device_label
 from app.models.user import User, utcnow
 from app.security import create_access_token, totp_at, verify_totp
-from tests.conftest import signup_response
+from tests.conftest import next_code, signup_response
 
 pytestmark = pytest.mark.asyncio
 
@@ -298,7 +298,7 @@ async def test_totp_tolerates_clock_drift_but_not_a_wrong_code():
 
 async def enrol_mfa(client, h):
     secret = (await client.post("/api/auth/mfa/setup", headers=h)).json()["secret"]
-    code = totp_at(secret, int(time.time()) // 30)
+    code = next_code(secret)
     r = await client.post("/api/auth/mfa/enable", headers=h, json={"code": code})
     assert r.status_code == 200, r.text
     return secret
@@ -310,7 +310,7 @@ async def test_mfa_gates_the_next_sign_in(client):
 
     assert (await sign_in(client)).status_code == 401
     assert (await sign_in(client, code="000000")).status_code == 401
-    ok = await sign_in(client, code=totp_at(secret, int(time.time()) // 30))
+    ok = await sign_in(client, code=next_code(secret))
     assert ok.status_code == 200
 
 
@@ -342,7 +342,7 @@ async def test_disabling_mfa_needs_a_current_code(client):
     assert (await client.post("/api/auth/mfa/disable", headers=h,
                               json={"code": "000000"})).status_code == 401
     r = await client.post("/api/auth/mfa/disable", headers=h,
-                          json={"code": totp_at(secret, int(time.time()) // 30)})
+                          json={"code": next_code(secret)})
     assert r.status_code == 200
     assert r.json()["mfa_enabled"] is False
     assert (await sign_in(client)).status_code == 200

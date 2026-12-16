@@ -19,6 +19,7 @@ from app.models.invite import Invite
 from app.models.observation import Observation
 from app.models.patient import RANK, Access, Patient
 from app.models.session import ROTATION_GRACE, Session, device_label, idle_cutoff
+from app.models.totp import UsedTotp
 from app.models.user import User, utcnow
 from app.ratelimit import client_ip, limiter
 from app.security import (
@@ -429,20 +430,11 @@ async def login(
         # tells an attacker that an account exists or has MFA on it.
         if not body.code:
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, MFA_REQUIRED)
-        await guard_code_attempts(user)
-        if not verify_totp(decrypt_str(user.mfa_secret_enc) or "", body.code):
-            # One field takes both: a person reaching for a recovery code has
-            # already lost their phone, and making them find a second box to
-            # type it into is a worse moment to introduce a puzzle.
-            remaining = take_recovery_code(body.code, user.recovery_hashes)
-            if remaining is None:
-                await record("sign_in_failed", "session", actor=user)
-                await note_code_failure(user)
-                raise HTTPException(status.HTTP_401_UNAUTHORIZED,
-                                    "Invalid verification code")
-            user.recovery_hashes = remaining
-            await user.save()
-        await clear_code_failures(user)
+        try:
+            await _spend_second_factor(user, body.code)
+        except HTTPException:
+            await record("sign_in_failed", "session", actor=user)
+            raise
 
     out = await _issue_session(user, response, request,
                                session=await _same_device(ll_refresh, user))
@@ -813,6 +805,7 @@ async def delete_account(body: DeleteMeIn, user: User = Depends(current_user)):
     await Access.find(Access.user_id == user.id).delete()
     await Alias.find(Alias.user_id == user.id).delete()
     await Session.find(Session.user_id == user.id).delete()
+    await UsedTotp.find(UsedTotp.user_id == user.id).delete()
     await Invite.find(Invite.email == user.email.lower()).delete()
     await record("delete", "account", str(user.id), actor=user)
     await user.delete()
@@ -911,6 +904,8 @@ async def mfa_setup(user: User = Depends(current_user)):
     secret = new_totp_secret()
     user.mfa_secret_enc = encrypt_field(secret)
     await user.save()
+    # Steps spent under an earlier secret say nothing about this one.
+    await UsedTotp.find(UsedTotp.user_id == user.id).delete()
     uri = totp_uri(secret, user.email)
     return MfaSetupOut(secret=secret, uri=uri, qr_svg=totp_qr_svg(uri))
 
@@ -926,14 +921,10 @@ async def mfa_enable(
     they exist in the clear. A caller that ignores the response has locked
     themselves out of their own recovery path, so it is the whole body.
     """
-    secret = decrypt_str(user.mfa_secret_enc)
-    if not secret:
+    if not user.mfa_secret_enc:
         raise HTTPException(status.HTTP_409_CONFLICT, "Start with /mfa/setup")
-    await guard_code_attempts(user)
-    if not verify_totp(secret, body.code):
-        await note_code_failure(user)
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid verification code")
-    await clear_code_failures(user)
+    # No recovery codes exist yet, so this can only be the first TOTP code.
+    await _spend_second_factor(user, body.code)
 
     codes, hashes = new_recovery_codes()
     user.mfa_enabled = True
@@ -945,23 +936,32 @@ async def mfa_enable(
     return RecoveryOut(codes=codes)
 
 
+REUSED_CODE = "That code has already been used. Wait for your app to show the next one."
+
+
 async def _spend_second_factor(user: User, code: str) -> None:
-    """Accept a TOTP code *or* a recovery code, or raise 401.
+    """Accept a TOTP code *or* a recovery code, each at most once, or raise 401.
 
-    Sign-in has always taken either. These endpoints took only TOTP, which
-    inverted the point of recovery codes: somebody who had lost their
-    authenticator could sign in with a recovery code but could not turn MFA off
-    or mint new ones, because both demanded the code they no longer had. They
-    burned one code per sign-in until none were left and then the account was
-    unreachable — the lockout recovery codes exist to prevent, reached by using
-    them as intended.
+    One field takes both everywhere a code is asked for: a person reaching for
+    a recovery code has already lost their phone, and making them find a second
+    box is a worse moment to introduce a puzzle. A TOTP code is good once: its
+    time step is recorded in `UsedTotp`, whose unique index refuses a replay
+    even when two requests race with the same code.
 
-    A recovery code is spent here exactly as at sign-in. Both callers go on to
-    replace or clear the whole set, so the spend is belt-and-braces rather than
-    load-bearing — but it keeps "used once" true no matter where it was used.
+    Every route that asks for a code comes here: sign-in with a password or
+    through Google, and turning MFA on, off or reissuing recovery codes. If
+    only sign-in took recovery codes, somebody who had lost their
+    authenticator could sign in but never turn MFA off or mint new codes, and
+    would burn one per sign-in until the account was unreachable.
     """
     await guard_code_attempts(user)
-    if verify_totp(decrypt_str(user.mfa_secret_enc) or "", code):
+    step = verify_totp(decrypt_str(user.mfa_secret_enc) or "", code)
+    if step is not None:
+        try:
+            await UsedTotp(user_id=user.id, step=step).insert()
+        except DuplicateKeyError:
+            await note_code_failure(user)
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, REUSED_CODE) from None
         await clear_code_failures(user)
         return
 

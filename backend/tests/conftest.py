@@ -1,4 +1,5 @@
 import os
+import time
 
 # Must precede any `app.*` import: pydantic-settings reads the environment at
 # import time, and ENV=test is what disables the per-IP rate limits. Without
@@ -14,6 +15,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from app.config import settings
 from app.db import DOCUMENT_MODELS
 from app.main import app
+from app.security import TOTP_STEP, totp_at
 
 TEST_DB = "labledger_test"
 
@@ -29,7 +31,7 @@ TEST_DB = "labledger_test"
 REFERENCE_COLLECTIONS = {"loinc"}
 # Everything user-scoped is wiped between tests.
 USER_COLLECTIONS = ["users", "documents", "observations", "aliases", "audit",
-                    "patients", "access", "sessions", "invites"]
+                    "patients", "access", "sessions", "invites", "used_totp"]
 
 
 _loinc_copied = False
@@ -104,6 +106,21 @@ async def client():
 
 
 PASSWORD = "correct-horse-battery"
+
+_last_step: dict[str, int] = {}
+
+
+def next_code(secret: str) -> str:
+    """The code an authenticator shows next for `secret`: a new step each call.
+
+    A code is accepted once, so a test that signs in after enrolling needs the
+    next one, as a person would. Starts a step back, which the drift window
+    allows, so three codes fit inside one thirty-second step.
+    """
+    now = int(time.time()) // TOTP_STEP
+    step = max(_last_step.get(secret, now - 2) + 1, now - 1)
+    _last_step[secret] = step
+    return totp_at(secret, step)
 
 
 async def signup_response(client, email, name=None, password=PASSWORD, headers=None):
