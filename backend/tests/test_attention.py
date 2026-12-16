@@ -20,6 +20,7 @@ import pytest
 
 from app.models.observation import Observation
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -43,10 +44,7 @@ async def test_another_account_gets_404_not_403(client, account):
     """A refusal must not confirm the patient exists — the same rule the rest
     of the API follows."""
     _, pid = account
-    r = await client.post("/api/auth/register", json={
-        "email": "stranger@example.com", "name": "Stranger",
-        "password": "correct-horse-battery"})
-    other_h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    other_h = await signup(client, "stranger@example.com", "Stranger")
     assert (await client.get(f"/api/observations/{pid}/attention",
                              headers=other_h)).status_code == 404
 

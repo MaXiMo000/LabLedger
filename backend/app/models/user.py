@@ -17,6 +17,10 @@ class User(Document):
     name: str
     password_hash: str | None = None  # None for Google-only accounts
     google_sub: str | None = None
+    # When control of `email` was shown: a sign-up link opened, a reset link
+    # used, or Google vouching for the address. None only on accounts made
+    # before addresses were confirmed, which must confirm at their next sign-in.
+    email_verified_at: datetime | None = None
     role: Literal["user", "admin"] = "user"
 
     # Demographics drive age/sex-specific reference ranges. Encrypted at rest,
@@ -51,6 +55,10 @@ class User(Document):
     # left in a mailbox stops working the moment a newer one is asked for.
     reset_token_hash: str | None = None
     reset_expires_at: datetime | None = None
+
+    # Set on a demo visitor: a throwaway account with read-only reach into
+    # the synthetic demo record, ending at this time (`routers/auth.py: demo`).
+    demo_until: datetime | None = None
 
     created_at: datetime = Field(default_factory=utcnow)
     last_login: datetime | None = None

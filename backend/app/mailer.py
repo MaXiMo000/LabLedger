@@ -78,6 +78,15 @@ async def send_password_reset(to_email: str, reset_url: str) -> bool:
     })
 
 
+async def send_signup_link(to_email: str, signup_url: str) -> bool:
+    """Send the link that finishes creating an account."""
+    return await send(
+        settings.emailjs_template_signup or settings.emailjs_template_reset,
+        {"to_email": to_email, "reset_url": signup_url, "signup_url": signup_url,
+         "expires_minutes": settings.password_reset_ttl_min},
+    )
+
+
 async def send_invitation(
     to_email: str, inviter_email: str, role: str, invite_url: str, expires_on: str
 ) -> bool:

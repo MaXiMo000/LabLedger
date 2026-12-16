@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     # difference between uploads processing and not. See render.yaml.
     run_worker_in_api: bool = False
 
+    # How many proxies in front of the app append to X-Forwarded-For. The
+    # client address is the entry that many from the right; anything further
+    # left was written by the client. 0 means use the socket's peer address.
+    trusted_proxy_hops: int = 0
+
     llm_confidence_floor: float = 0.80
     log_level: str = "info"
     # Tidewatch dashboard (github.com/MaXiMo000/tidewatch): when set, GET /tidewatch/metrics
@@ -56,6 +61,11 @@ class Settings(BaseSettings):
     tidewatch_metrics_token: SecretStr | None = None
 
     max_upload_bytes: int = 25 * 1024 * 1024
+    # Limits on the child process that parses each PDF (pipeline/sandbox.py).
+    # Real reports peak near 55 MB; the cap leaves room for long ones while
+    # keeping the API and the parser inside a 512 MB instance together.
+    extract_memory_mb: int = 256
+    extract_timeout_s: float = 60
     # Total stored PDF bytes one account may hold. 25 MB a file with no ceiling
     # on the count let a single account fill the database, and on the free
     # Atlas tier a full cluster does not degrade — it *blocks writes for
@@ -75,6 +85,9 @@ class Settings(BaseSettings):
     emailjs_private_key: str | None = None
     emailjs_template_reset: str | None = None
     emailjs_template_invite: str | None = None
+    # The link that finishes creating an account. Falls back to the reset
+    # template, which carries the same kind of link, until one is made for it.
+    emailjs_template_signup: str | None = None
     password_reset_ttl_min: int = 30
 
     @property
@@ -82,6 +95,15 @@ class Settings(BaseSettings):
         """True when a real send is possible."""
         return bool(self.emailjs_service_id and self.emailjs_public_key
                     and self.emailjs_private_key)
+
+    @property
+    def echo_links(self) -> bool:
+        """True when emailed links are returned to the caller instead.
+
+        Only outside production and only while no mail can be sent, so the
+        sign-up and reset flows can still be finished on a development machine.
+        """
+        return not self.is_prod and not self.mail_configured
 
     @property
     def is_test(self) -> bool:

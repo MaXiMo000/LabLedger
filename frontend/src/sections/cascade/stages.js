@@ -18,8 +18,17 @@ export const STAGES = [
     cost: "~0 ms",
   },
   {
-    id: "exact",
+    id: "curated",
     n: "01",
+    name: "Curated list",
+    kicker: "Checked by hand",
+    what: "A short list of the names real reports print most, each mapped by hand and checked against the LOINC table.",
+    why: "Most of a report is a few dozen everyday tests. Settling those exactly, before anything fuzzy runs, is what kept creatinine off the urine code and a percentage off a count; where one name means two tests, the unit decides.",
+    cost: "~0 ms",
+  },
+  {
+    id: "exact",
+    n: "02",
     name: "Exact name",
     kicker: "Identical string",
     what: "Exact match against a LOINC code's own names.",
@@ -28,7 +37,7 @@ export const STAGES = [
   },
   {
     id: "related",
-    n: "02",
+    n: "03",
     name: "Related name",
     kicker: "Needs corroboration",
     what: "A match on an associated name, accepted only if the specimen and the unit independently agree.",
@@ -37,7 +46,7 @@ export const STAGES = [
   },
   {
     id: "fuzzy",
-    n: "03",
+    n: "04",
     name: "Narrowed fuzzy",
     kicker: "Specimen-scoped",
     what: "The specimen narrows 58,252 codes to a few dozen; similarity ranks what is left.",
@@ -46,7 +55,7 @@ export const STAGES = [
   },
   {
     id: "llm",
-    n: "04",
+    n: "05",
     name: "Model",
     kicker: "Multiple choice only",
     what: "The remainder go to Gemini as a numbered list. It returns one index, or none.",
@@ -72,32 +81,29 @@ export const SAMPLES = [
     display: "Ferritin [Mass/volume] in Serum or Plasma",
     confidence: 0.95,
     review: false,
-    note: "Matches a primary LOINC name outright.",
-    candidates: 1,
+    note: "Not on the curated list, but it matches a primary LOINC name outright.",
   },
   {
     printed: "HGB",
     specimen: "Whole blood",
     unit: "g/dL",
-    stops: "related",
+    stops: "curated",
     code: "718-7",
     display: "Hemoglobin [Mass/volume] in Blood",
-    confidence: 0.85,
-    review: true,
-    note: "Found via an associated name. Specimen and unit both agree, so it is proposed — but hemoglobin is a critical analyte, so you confirm it.",
-    candidates: 3,
+    confidence: 0.98,
+    review: false,
+    note: "One of the everyday names on the hand-checked list, so it is settled before anything fuzzy runs. In LOINC itself “HGB” is only an associated name.",
   },
   {
-    printed: "HCT",
-    specimen: "Whole blood",
-    unit: "%",
-    stops: "llm",
-    code: "4544-3",
-    display: "Hematocrit [Volume Fraction] of Blood by Automated count",
+    printed: "TSH",
+    specimen: "Serum",
+    unit: "uIU/mL",
+    stops: "related",
+    code: "3016-3",
+    display: "Thyrotropin [Units/volume] in Serum or Plasma",
     confidence: 0.85,
     review: true,
-    note: "The correct code does not carry “HCT” as a name at all, while the wrong one does. Only the model gets this right, and you still confirm it.",
-    candidates: 5,
+    note: "Not on the curated list, and only an associated name of the right code. The specimen and the unit both agree, so it is proposed, and you confirm it.",
   },
   {
     printed: "TBILI",
@@ -108,16 +114,15 @@ export const SAMPLES = [
     display: null,
     confidence: 0,
     review: true,
-    note: "No stage reaches it and the model declines rather than guessing. It goes to you with a search box — this is the intended failure, not a bug.",
-    candidates: 0,
+    note: "Nothing before the model settles it: the one candidate left is a ratio of two bilirubins, not the total. Whatever the model makes of that list, it goes to you with a search box — the intended failure, not a bug.",
   },
 ];
 
-/** Which stages a sample passed through before stopping. */
+/** Each stage's part in a sample's path: passed, caught it, or never reached. */
 export function pathFor(sample) {
-  const end = sample.stops ? STAGES.findIndex((s) => s.id === sample.stops) : STAGES.length - 1;
+  const end = sample.stops ? STAGES.findIndex((s) => s.id === sample.stops) : STAGES.length;
   return STAGES.map((s, i) => ({
     ...s,
-    state: i < end ? "passed" : i === end && sample.stops ? "caught" : "passed",
+    state: i < end ? "passed" : i === end ? "caught" : "unreached",
   }));
 }

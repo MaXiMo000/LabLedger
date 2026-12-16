@@ -1,5 +1,5 @@
 from beanie import init_beanie
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import AsyncMongoClient
 
 from app.config import settings
 from app.models.alias import Alias
@@ -10,17 +10,18 @@ from app.models.loinc import LoincEntry
 from app.models.observation import Observation
 from app.models.patient import Access, Patient
 from app.models.session import Session
+from app.models.totp import UsedTotp
 from app.models.user import User
 from app.tidewatch_metrics import MongoListener
 
 DOCUMENT_MODELS = [User, LoincEntry, LabDocument, Observation, Alias, AuditEntry,
-                   Patient, Access, Session, Invite]
+                   Patient, Access, Session, Invite, UsedTotp]
 
-_client: AsyncIOMotorClient | None = None
+_client: AsyncMongoClient | None = None
 
 
 async def init_db(db_name: str | None = None) -> None:
-    """Connect Motor and register every Beanie document model."""
+    """Connect to Mongo and register every Beanie document model."""
     global _client
     # tz_aware: BSON stores UTC but hands it back with no tzinfo, so anything
     # read from the database compares naive against an aware `utcnow()` and
@@ -29,7 +30,7 @@ async def init_db(db_name: str | None = None) -> None:
     # and the next one to be added would hit the same wall.
     # The listener times every command for the Tidewatch dashboard (durations only).
     listeners = [MongoListener()] if settings.tidewatch_token else []
-    _client = AsyncIOMotorClient(settings.mongo_uri, tz_aware=True, event_listeners=listeners)
+    _client = AsyncMongoClient(settings.mongo_uri, tz_aware=True, event_listeners=listeners)
     await init_beanie(
         database=_client[db_name or settings.mongo_db_name],
         document_models=DOCUMENT_MODELS,
@@ -37,8 +38,8 @@ async def init_db(db_name: str | None = None) -> None:
 
 
 async def close_db() -> None:
-    """Close the Motor client. Safe to call when already closed."""
+    """Close the Mongo client. Safe to call when already closed."""
     global _client
     if _client is not None:
-        _client.close()
+        await _client.close()
         _client = None

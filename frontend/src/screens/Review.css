@@ -95,7 +95,7 @@
 /* The digit that picks this row. Faintest ink on the screen: it is an
    accelerator, not part of the evidence, and it must not read as an ordering
    the candidates have been ranked into. */
-.cand__key  { font-size: var(--text-caption); color: var(--rule-strong); }
+.cand__key  { font-size: var(--text-caption); color: var(--ink-faint); }
 .cand__code { font-size: var(--text-small); color: var(--ink); }
 .cand__name { font-size: var(--text-small); color: var(--ink-body); }
 .cand__why  { font-size: var(--text-caption); color: var(--ink-faint); white-space: nowrap; }

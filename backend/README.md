@@ -34,6 +34,7 @@ PDF ─┬─ extract.py ──► raw rows (name, value, unit, ref range, speci
      │
      ├─ mapping.py ──► LOINC code
      │   stage 0  alias            confirmed lookup           conf 1.00  auto
+     │   stage 0.5 curated         hand-checked common names  conf 0.98  auto
      │   stage 1  exact            primary LOINC name         conf 0.95  auto
      │   stage 1b related_corrob.  related name + specimen + unit  0.85  REVIEW
      │   stage 2  narrowing        specimen → SYSTEM axis     (not a decision)
@@ -87,26 +88,25 @@ in `excluded` with a reason — never silently dropped.
 |---|---|
 | Access token | 15 min, `aud=labledger`, client holds it in memory only |
 | Refresh | httpOnly + SameSite=Lax cookie scoped to `/api/auth`, rotated on every use |
-| Ownership | enforced in `repo.py`, never per-handler; 404 not 403 |
+| Ownership | one gate (`access.require`) for reach, second factor and audit; 404 not 403 |
 | At rest | PDF bytes, extracted text, DOB and sex — AES-256-GCM |
 | Uploads | magic bytes (not extension), 25 MB, 100 pages, SHA-256 dedupe |
 | To Google | test name, unit, specimen. Never the value, date, or patient |
 | Logs | ids only — never filenames (`oncology_panel.pdf` is a diagnosis) |
 
-`JWT_SECRET` and `FIELD_ENCRYPTION_KEY` are **not** shared with Quiz-App. The
-`aud` claim means a Quiz-App token is rejected here even if the secrets were
-ever accidentally aligned.
+`JWT_SECRET` and `FIELD_ENCRYPTION_KEY` belong to this app alone. Tokens carry
+`aud=labledger`, so a token minted by another app is rejected here even if a
+secret were ever accidentally shared.
 
 ## Environment
 
 `.env` is chmod 600 and gitignored; `.env.example` lists every key.
 
-Shared with Quiz-App: `MONGO_URI` (separate database `labledger`),
-`GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `REDIS_URL`
-(db 0, namespaced by `ARQ_QUEUE_NAME` — the free tier has no db 1).
-
-Google OAuth uses the "quiz app user" client with a second redirect URI:
-`http://localhost:8000/api/auth/google/callback`.
+`MONGO_URI` may point at a cluster other apps use: everything lives in its own
+database (`MONGO_DB_NAME`, default `labledger`). Redis is likewise safe to share:
+the queue is namespaced by `ARQ_QUEUE_NAME` and rate-limit counts by a key
+prefix. Google sign-in needs a redirect URI registered for the callback, e.g.
+`http://localhost:8000/api/auth/google/callback` in development.
 
 `GEMINI_MODEL=gemini-3.5-flash`, pinned rather than `-latest` because the model
 version is recorded in every mapping's provenance. Chosen by measurement, not
@@ -133,7 +133,7 @@ LOINC License v5.8 (`data/LOINC_LICENSE.txt`).
 ## Tests
 
 `ENV=test` is set in `conftest.py` before any `app.*` import — it disables the
-per-IP rate limits, which would otherwise put every test in one 127.0.0.1
+rate limits, which would otherwise put every test in one 127.0.0.1
 bucket. The LOINC table is copied into `labledger_test` once per run; without
 it the cascade matches nothing and mapping assertions pass for the wrong reason.
 
@@ -147,7 +147,9 @@ published by the labs themselves for exactly this purpose — see
 single-space column gaps, a below-detection-limit result printed in the same
 shape as a reference range, a flag word glued to its value with one space
 instead of a column gap. `test_real_world.py` runs the extractor against all
-six and pins the current measured coverage (100% of rows get a value, 74%
-a flag, 68% a unit, 40% a reference range — the range gap is mostly a
-"Class 0/III" severity column with no number in it to extract) so it
-regresses loudly if a future change quietly breaks real-world parsing again.
+six and requires every one of the 88 rows in the five readable reports to
+match `expected.json` exactly — name, value, unit, range and flag, each
+checked by hand against the PDF. That is 100% of values, 85% of rows with a
+unit and 55% with a reference range (the gap is mostly a "Class 0/III"
+severity column with no number in it). Offline, with no LLM, 81 rows map to a
+LOINC code and none wrongly; 7 go to review. `PROVENANCE.md` has the detail.

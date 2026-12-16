@@ -5,13 +5,16 @@ than no log, because it implies a completeness it does not have. So the main
 test walks the whole clinical API surface and asserts every call left a trace.
 """
 
+import asyncio
 import re
 from pathlib import Path
 
 import pytest
 
+from app.audit import record, verify_chain
 from app.models.audit import AuditEntry
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -20,9 +23,7 @@ PDF = (Path(__file__).parent / "fixtures" / "quest_style.pdf").read_bytes()
 
 async def signed_in(client, email="audit@example.com"):
     """Returns (headers, patient_id)."""
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": "Audit", "password": "correct-horse-battery"})
-    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    h = await signup(client, email, "Audit")
     pid = (await client.post("/api/patients", headers=h,
            json={"display_name": "Subject"})).json()["id"]
     return h, pid
@@ -103,11 +104,12 @@ async def test_confirming_a_mapping_is_recorded(client):
 async def test_sign_in_and_failed_sign_in_are_both_recorded(client):
     """A run of failures against one account is exactly the pattern an audit
     trail exists to surface."""
-    await signed_in(client, "sessions@example.com")
+    await signed_in(client, "sessions@example.com")  # creating it is the first
+    assert await AuditEntry.find(AuditEntry.action == "sign_in").count() == 1
 
     await client.post("/api/auth/login", json={
         "email": "sessions@example.com", "password": "correct-horse-battery"})
-    assert await AuditEntry.find(AuditEntry.action == "sign_in").count() == 1
+    assert await AuditEntry.find(AuditEntry.action == "sign_in").count() == 2
 
     await client.post("/api/auth/login", json={
         "email": "sessions@example.com", "password": "wrong-password-here"})
@@ -140,7 +142,7 @@ async def test_trail_is_scoped_to_the_caller(client):
     a, pid_a = await signed_in(client, "owner@example.com")
     await with_document(client, a, pid_a)
 
-    b, pid_b = await signed_in(client, "other@example.com")
+    b, _ = await signed_in(client, "other@example.com")
     mine = (await client.get("/api/audit", headers=b)).json()
     assert all(e["actor_email"] == "other@example.com" for e in mine)
 
@@ -160,7 +162,75 @@ async def test_trail_is_newest_first(client):
 
 async def test_no_route_can_alter_the_log(client):
     """Append-only is enforced by there being nothing to call."""
-    h, pid = await signed_in(client)
+    h, _ = await signed_in(client)
     for method in ("post", "put", "patch", "delete"):
         r = await getattr(client, method)("/api/audit", headers=h)
         assert r.status_code in (404, 405)
+
+
+# --- the chain -----------------------------------------------------------------
+
+async def test_the_trail_is_one_unbroken_chain(client):
+    h, pid = await signed_in(client)
+    await client.get(f"/api/patients/{pid}", headers=h)
+    await client.get(f"/api/observations/{pid}/panels", headers=h)
+
+    entries = await AuditEntry.find({"seq": {"$type": "number"}}).sort("+seq").to_list()
+    assert [e.seq for e in entries] == list(range(1, len(entries) + 1))
+    assert await verify_chain() is None
+
+
+async def test_an_altered_entry_breaks_the_chain_where_it_was_changed(client):
+    h, pid = await signed_in(client)
+    for _ in range(3):
+        await client.get(f"/api/patients/{pid}", headers=h)
+    raw = AuditEntry.get_pymongo_collection()
+    await raw.update_one({"seq": 2}, {"$set": {"action": "list"}})
+    assert await verify_chain() == 2
+
+
+async def test_a_removed_entry_breaks_the_chain(client):
+    h, pid = await signed_in(client)
+    for _ in range(3):
+        await client.get(f"/api/patients/{pid}", headers=h)
+    await AuditEntry.get_pymongo_collection().delete_one({"seq": 2})
+    assert await verify_chain() == 3
+
+
+async def test_a_rehashed_forgery_still_fails_without_the_key(client):
+    """Recomputing a plain hash after editing would hide the edit; the chain is
+    keyed, so write access to the database is not enough."""
+    import hashlib
+
+    h, pid = await signed_in(client)
+    await client.get(f"/api/patients/{pid}", headers=h)
+    raw = AuditEntry.get_pymongo_collection()
+    forged = hashlib.sha256(b"edited").hexdigest()
+    await raw.update_one({"seq": 1}, {"$set": {"action": "list", "hash": forged}})
+    assert await verify_chain() == 1
+
+
+async def test_concurrent_writers_form_one_line(client):
+    from app.models.user import User
+
+    await signed_in(client)
+    actor = await User.find_one()
+    await asyncio.gather(*(record("read", "patient", actor=actor) for _ in range(20)))
+    seqs = sorted(e.seq for e in await AuditEntry.find({"seq": {"$type": "number"}}).to_list())
+    assert seqs == list(range(1, len(seqs) + 1))
+    assert await verify_chain() is None
+
+
+async def test_an_access_that_cannot_be_recorded_is_refused(client, monkeypatch):
+    """Fails closed: no audit entry, no data."""
+    from pymongo.errors import ServerSelectionTimeoutError
+
+    h, pid = await signed_in(client)
+
+    async def unreachable(*_a, **_k):
+        raise ServerSelectionTimeoutError("audit store down")
+
+    monkeypatch.setattr(AuditEntry, "insert", unreachable)
+    r = await client.get(f"/api/patients/{pid}", headers=h)
+    assert r.status_code == 503
+    assert "Subject" not in r.text

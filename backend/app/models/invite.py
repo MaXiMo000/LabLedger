@@ -4,12 +4,10 @@
 user to point at. So the offer is its own record, and becomes an `Access` the
 moment it is accepted.
 
-**Why a token and not just the email.** Registration does not verify email
-addresses — nothing in this system can send mail. If an invitation were claimed
-by matching the address alone, then learning that `nurse@ward.example` had been
-invited would be enough: register that address first, and the record is yours.
-The token closes that, and accepting still requires the invited address, so an
-attacker needs both the link and the mailbox.
+**Why a token and not just the email.** Two independent proofs are better than
+one: the token shows the link was received, and accepting also requires an
+account whose address is confirmed and matches the invitation. An attacker
+needs both the link and the mailbox.
 
 Stored as a hash, for the reason refresh tokens are: a leaked database must not
 be a set of working keys.
@@ -50,6 +48,12 @@ class Invite(Document):
     invited_by: PydanticObjectId
     created_at: datetime = Field(default_factory=utcnow)
     expires_at: datetime = Field(default_factory=default_expiry)
+    # When the access itself ends once accepted (a locum's shift); None is
+    # open-ended. Distinct from `expires_at`, which is when the offer lapses.
+    access_expires_at: datetime | None = None
+    # An offer of ownership made as a handover: accepting it steps the inviter
+    # down to clinician, so the record is never without an owner.
+    hands_over: bool = False
 
     # Kept rather than deleted once used, for the same reason a revoked grant
     # is kept: who was let in, by whom, and when is what an investigation asks.

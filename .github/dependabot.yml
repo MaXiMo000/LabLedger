@@ -1,0 +1,29 @@
+# Weekly update pull requests. Minor and patch bumps arrive grouped, one pull
+# request per ecosystem, so they do not bury the majors, which come one at a
+# time. The GitHub Actions are pinned by commit, and those pins are updated too.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # arq 0.28 requires redis below 6; lift this when arq does.
+      - dependency-name: redis
+        versions: [">=6"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

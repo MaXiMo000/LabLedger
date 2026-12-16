@@ -1,4 +1,5 @@
 import os
+import time
 
 # Must precede any `app.*` import: pydantic-settings reads the environment at
 # import time, and ENV=test is what disables the per-IP rate limits. Without
@@ -7,13 +8,16 @@ os.environ["ENV"] = "test"
 
 import pytest
 import pytest_asyncio
-from beanie import init_beanie
+from beanie import PydanticObjectId, init_beanie
 from httpx import ASGITransport, AsyncClient
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import AsyncMongoClient
 
+from app import access
 from app.config import settings
 from app.db import DOCUMENT_MODELS
 from app.main import app
+from app.models.user import User
+from app.security import TOTP_STEP, totp_at
 
 TEST_DB = "labledger_test"
 
@@ -29,13 +33,14 @@ TEST_DB = "labledger_test"
 REFERENCE_COLLECTIONS = {"loinc"}
 # Everything user-scoped is wiped between tests.
 USER_COLLECTIONS = ["users", "documents", "observations", "aliases", "audit",
-                    "patients", "access", "sessions", "invites"]
+                    "patients", "access", "sessions", "invites", "used_totp",
+                    "pdfs.files", "pdfs.chunks"]
 
 
 _loinc_copied = False
 
 
-async def _ensure_loinc(mongo: AsyncIOMotorClient) -> None:
+async def _ensure_loinc(mongo: AsyncMongoClient) -> None:
     """Copy the seeded LOINC table into the test database, once per run.
 
     Server-side $out, so 58k documents never travel through Python. Without
@@ -82,7 +87,7 @@ async def _ensure_loinc(mongo: AsyncIOMotorClient) -> None:
 async def client():
     # tz_aware must match app.db.init_db, or the idle timeout raises here and
     # only here.
-    mongo = AsyncIOMotorClient(settings.mongo_uri, tz_aware=True)
+    mongo = AsyncMongoClient(settings.mongo_uri, tz_aware=True)
     await _ensure_loinc(mongo)
     db = mongo[TEST_DB]
     for name in USER_COLLECTIONS:
@@ -100,7 +105,58 @@ async def client():
         yield c
     for name in USER_COLLECTIONS:
         await db[name].delete_many({})
-    mongo.close()
+    await mongo.close()
+
+
+PASSWORD = "correct-horse-battery"
+
+_last_step: dict[str, int] = {}
+
+
+def next_code(secret: str) -> str:
+    """The code an authenticator shows next for `secret`: a new step each call.
+
+    A code is accepted once, so a test that signs in after enrolling needs the
+    next one, as a person would. Starts a step back, which the drift window
+    allows, so three codes fit inside one thirty-second step.
+    """
+    now = int(time.time()) // TOTP_STEP
+    step = max(_last_step.get(secret, now - 2) + 1, now - 1)
+    _last_step[secret] = step
+    return totp_at(secret, step)
+
+
+async def signup_response(client, email, name=None, password=PASSWORD, headers=None):
+    """Register, then open the emailed link and choose a password, through the API.
+
+    Returns the completion response, which carries the access token and sets
+    the refresh cookie. The link comes back in the register response because
+    the test environment has no mail configured (`settings.echo_links`).
+    """
+    r = await client.post("/api/auth/register", json={
+        "email": email, "name": name or email.split("@")[0]})
+    assert r.status_code == 202, r.text
+    token = r.json()["link"].rsplit("/", 1)[1]
+    done = await client.post("/api/auth/register/complete", headers=headers,
+                             json={"token": token, "password": password})
+    assert done.status_code == 201, done.text
+    return done
+
+
+async def signup(client, email, name=None, password=PASSWORD) -> dict:
+    """Create a signed-in account through the API. Returns its auth headers."""
+    r = await signup_response(client, email, name, password)
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+async def share(patient_id, email, role="viewer", expires_at=None) -> None:
+    """Give an existing account a live grant, as accepting an invitation would.
+
+    Setup for tests about what a grant allows. How a grant is offered and
+    accepted is test_invites.py's subject, and goes through the API there.
+    """
+    user = await User.find_one(User.email == email)
+    await access.grant(user.id, PydanticObjectId(patient_id), role, expires_at=expires_at)
 
 
 @pytest_asyncio.fixture
@@ -110,10 +166,7 @@ async def account(client):
     Returns (headers, patient_id). Almost every clinical test needs both now:
     data belongs to a patient, and reaching it needs a grant.
     """
-    r = await client.post("/api/auth/register", json={
-        "email": "owner@example.com", "name": "Owner",
-        "password": "correct-horse-battery"})
-    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    h = await signup(client, "owner@example.com", "Owner")
     p = await client.post("/api/patients", headers=h,
                           json={"display_name": "Test Patient",
                                 "dob": "1996-04-12", "sex_at_birth": "M"})

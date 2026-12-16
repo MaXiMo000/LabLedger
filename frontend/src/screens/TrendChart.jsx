@@ -10,6 +10,8 @@
  * value at an assay's floor is a bound and must not read as a measurement.
  */
 
+import { formatDay } from "../dates";
+
 const W = 720;
 const H = 220;
 const PAD = { t: 16, r: 16, b: 28, l: 48 };
@@ -159,7 +161,7 @@ export default function TrendChart({ points, refLow, refHigh, unit }) {
             <title>
               {p.operator ?? ""}
               {p.value} {unit}
-              {p.collected_at ? ` · ${new Date(p.collected_at).toLocaleDateString()}` : ""}
+              {p.collected_at ? ` · ${formatDay(p.collected_at)}` : ""}
               {` · ${p.flag} · resolved at stage ${p.stage}`}
             </title>
           </circle>
@@ -174,7 +176,7 @@ export default function TrendChart({ points, refLow, refHigh, unit }) {
           y={H - 8}
           textAnchor={i === 0 ? "start" : "end"}
         >
-          {new Date(t).toLocaleDateString(undefined, { month: "short", year: "numeric" })}
+          {formatDay(t, { month: "short", year: "numeric" })}
         </text>
       ))}
     </svg>

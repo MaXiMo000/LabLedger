@@ -43,8 +43,8 @@
 
 .rec__actions { display: flex; gap: var(--s2); align-items: center; }
 
-/* The next step after a grant that could not be made. Sunk rather than ruled,
-   so it reads as a consequence of the form above it and not as a new section. */
+/* The link an offer produced. Sunk rather than ruled, so it reads as a
+   consequence of the form above it and not as a new section. */
 .rec__offer {
   display: grid;
   gap: var(--s3);

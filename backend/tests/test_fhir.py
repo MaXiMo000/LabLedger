@@ -6,6 +6,7 @@ import pytest
 
 from app.models.observation import Observation
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -26,10 +27,7 @@ async def exported(client, account):
 async def test_needs_a_session_and_hides_other_records(client, account):
     _, pid = account
     assert (await client.get(f"/api/observations/{pid}/fhir")).status_code == 401
-    r = await client.post("/api/auth/register", json={
-        "email": "stranger@example.com", "name": "Stranger",
-        "password": "correct-horse-battery"})
-    other = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    other = await signup(client, "stranger@example.com", "Stranger")
     assert (await client.get(f"/api/observations/{pid}/fhir", headers=other)).status_code == 404
 
 

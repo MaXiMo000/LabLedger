@@ -100,7 +100,8 @@ export default function PatientSwitcher() {
                     >
                       <span className="psw__item-name">{p.display_name}</span>
                       <span className="psw__item-meta num">
-                        {p.dob ? `b. ${p.dob}` : "no date of birth"} · {p.role}
+                        {p.locked ? "needs two-factor" : p.dob ? `b. ${p.dob}` : "no date of birth"}
+                        {" "}· {p.role}
                       </span>
                     </button>
                   </li>

@@ -76,7 +76,9 @@ async def adjudicate(
         async with httpx.AsyncClient(timeout=timeout) as client, track("ai", "service") as call:
             r = await client.post(
                 ENDPOINT.format(model=model),
-                params={"key": settings.gemini_api_key},
+                # A header, never `?key=`: httpx logs every request URL at INFO,
+                # so a key in the query string is a key in the logs.
+                headers={"x-goog-api-key": settings.gemini_api_key},
                 json={
                     "contents": [{"parts": [{"text": prompt}]}],
                     # temperature 0: the same row must resolve the same way twice.

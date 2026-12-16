@@ -110,6 +110,9 @@ services:
         sync: false
       - key: EMAILJS_TEMPLATE_INVITE
         sync: false
+      # Finishes creating an account; falls back to the reset template if unset.
+      - key: EMAILJS_TEMPLATE_SIGNUP
+        sync: false
       - key: ARQ_QUEUE_NAME
         value: labledger:jobs
       # Runs the arq worker inside this process, because Render has no Free
@@ -118,6 +121,15 @@ services:
         value: "true"
       - key: LOG_LEVEL
         value: info
+      # Proxies whose X-Forwarded-For entries the rate limiter and the audit
+      # trail trust, counted from the right (see backend/app/ratelimit.py).
+      # One is Render's own proxy, whose entry cannot be forged by a client.
+      # Requests through the static site's /api rewrite may arrive with one
+      # more hop; if the session list under Security shows a Render address
+      # rather than your own, set this to 2 and allow the API only via that
+      # rewrite, since a direct caller could then forge the extra entry.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
       # Optional: turns on GET /tidewatch/metrics (aggregates only) for the Tidewatch
       # dashboard. Unset = the route does not exist. See backend/app/tidewatch_metrics.py.
       - key: TIDEWATCH_METRICS_TOKEN
@@ -129,11 +141,11 @@ services:
   # separate worker this project is designed around costs money to run.
   #
   # Instead the API sets RUN_WORKER_IN_API and runs arq inside its own process.
-  # This is a downgrade, stated plainly: extraction is CPU-bound and now shares
-  # an event loop with request handling, a free web service spins down after
-  # 15 minutes idle, and Render may restart it at any time — any of which kills
-  # a job mid-flight, leaving the document in `extracting` until it is
-  # reprocessed. Keeping the service awake needs an external pinger, and that
+  # This is a downgrade, stated plainly: jobs share the API's event loop (the
+  # PDF parse itself runs in a bounded child process, so it no longer blocks
+  # requests), a free web service spins down after 15 minutes idle, and Render
+  # may restart it at any time — any of which kills a job mid-flight, leaving
+  # the document in `extracting` until it is reprocessed. Keeping the service awake needs an external pinger, and that
   # burns Free instance hours (see the note on the API service above).
   #
   # To go back to the real shape, put the `type: worker` service back with
@@ -150,6 +162,34 @@ services:
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
+    # The API sends its own headers; these cover the app itself. Everything the
+    # page loads comes from this origin (fonts are bundled, /api is rewritten
+    # here), so the policy needs no third party. `frame-ancestors` and
+    # X-Frame-Options stop the app being framed for clickjacking; a <meta> tag
+    # cannot carry either. frontend/nginx.conf serves the same policy for the
+    # local demo, and backend/tests/test_headers.py keeps the two identical.
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
     routes:
       # Order matters. The API rewrite must be matched before the SPA fallback,
       # or every request would be answered with index.html.

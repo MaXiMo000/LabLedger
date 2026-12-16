@@ -31,7 +31,7 @@ export default function Upload() {
   const inputRef = useRef(null);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const { active, activeId } = usePatient();
+  const { activeId } = usePatient();
 
   const update = (key, patch) =>
     setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
@@ -73,6 +73,9 @@ export default function Upload() {
       try {
         const { data } = await api.post(`/documents/${activeId}`, body, {
           headers: { "Content-Type": "multipart/form-data" },
+          // 25 MB on a slow connection takes far longer than the default
+          // thirty seconds, and the server bounds the upload itself.
+          timeout: 10 * 60_000,
         });
         update(key, { id: data.id, status: data.status });
         await follow(key, data.id);

@@ -4,6 +4,9 @@ They run against the seeded `loinc` collection in the real database (reference
 data, no PHI), and never call the LLM -- stage 4 is exercised with a stub.
 """
 
+import logging
+
+import httpx
 import pytest
 
 from app.models.alias import Alias
@@ -184,6 +187,26 @@ async def test_llm_prompt_never_contains_the_measured_value(monkeypatch):
     assert "FERRITIN" in body and "ng/mL" in body and "SERUM" in body
     for leak in ("18", "1996", "DOE", "JANE", "MRN"):
         assert leak not in body
+
+
+async def test_the_key_travels_in_a_header_never_the_url(monkeypatch, caplog):
+    """httpx logs every request URL at INFO, so a key in the query string was
+    a key in the application logs."""
+    seen = {}
+
+    def answer(request):
+        seen["url"], seen["key"] = str(request.url), request.headers.get("x-goog-api-key")
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "0"}]}}]})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(llm.httpx, "AsyncClient",
+                        lambda **k: real(transport=httpx.MockTransport(answer), **k))
+    monkeypatch.setattr(llm.settings, "gemini_api_key", "the-secret-key")
+    with caplog.at_level(logging.INFO):
+        assert (await llm.adjudicate("HDL", "mg/dL", "SERUM", CANDIDATES))[0] == "2085-9"
+    assert seen["key"] == "the-secret-key"
+    assert "the-secret-key" not in seen["url"] and "key=" not in seen["url"]
+    assert "HTTP Request" in caplog.text and "the-secret-key" not in caplog.text
 
 
 async def test_llm_unavailable_when_no_key(monkeypatch):

@@ -21,6 +21,8 @@ x-backend: &backend
     REDIS_URL: redis://redis:6379
     FRONTEND_URL: http://localhost:8080
     BACKEND_URL: http://localhost:8080
+    # nginx in front of the API overwrites X-Forwarded-For with the peer.
+    TRUSTED_PROXY_HOPS: "1"
   volumes:
     - secrets:/secrets
   # The keys live in the volume, not in this file or the image.

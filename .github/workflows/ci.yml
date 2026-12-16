@@ -11,10 +11,10 @@ permissions:
 
 jobs:
   backend:
-    # ~356 tests against a real MongoDB, because the things worth testing here
+    # 500+ tests against a real MongoDB, because the things worth testing here
     # are queries and indexes. The README notes the suite takes about twenty
     # minutes against a shared Atlas tier and says a local mongod is the fix --
-    # this is that, as a service container. It runs in roughly two minutes.
+    # this is that, as a service container.
     runs-on: ubuntu-latest
     services:
       mongo:
@@ -50,6 +50,10 @@ jobs:
       - run: pip install -r requirements.txt
         working-directory: backend
 
+      - name: Lint
+        run: ruff check app scripts tests
+        working-directory: backend
+
       # Without this every printed test name resolves to `unmapped` and the
       # mapping assertions stop meaning anything. The data ships in the repo,
       # so this needs no network and no LOINC account.
@@ -70,7 +74,7 @@ jobs:
         run: |
           python - <<'PY'
           import sys, xml.etree.ElementTree as ET
-          FLOOR = 400
+          FLOOR = 500
           try:
               s = ET.parse("results.xml").getroot()
           except Exception as e:

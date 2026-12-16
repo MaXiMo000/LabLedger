@@ -47,6 +47,15 @@ export default function AppShell() {
         </div>
       </header>
 
+      {/* Every screen, so nobody mistakes the sample for somebody's results
+          or wonders why nothing can be changed. */}
+      {user?.demo && (
+        <p className="shell__demo" role="note">
+          A read-only demo: six synthetic reports for a person who does not
+          exist. <a href="/signin">Create an account</a> to read your own.
+        </p>
+      )}
+
       <main className="page shell__main">
         <Outlet />
       </main>

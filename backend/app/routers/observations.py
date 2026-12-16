@@ -6,14 +6,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app import repo
-from app.audit import record
+from app import access, repo
 from app.data.analyte_reference import reference_for
 from app.data.panels import OTHER_KEY, OTHER_LABEL, PANELS, panel_for
 from app.deps import current_user
 from app.models.document import LabDocument
 from app.models.loinc import LoincEntry
 from app.models.observation import Observation
+from app.models.patient import Patient
 from app.models.user import User
 from app.pipeline import fhir, flags
 from app.pipeline.derived import derive
@@ -188,9 +188,8 @@ class Provenance(BaseModel):
 
 @router.get("/{patient_id}/series", response_model=Series)
 async def series(
-    patient_id: str,
     loinc: str = Query(min_length=3, max_length=12),
-    user: User = Depends(current_user),
+    patient: Patient = Depends(access.require_patient(resource="series", resource_param="loinc")),
 ):
     """Return one analyte's trend.
 
@@ -200,11 +199,11 @@ async def series(
     plotting a umol/L point against mg/dL points as if they were the same
     series is exactly the failure this whole architecture exists to prevent.
     """
-    patient, q = await repo.patient_observations(user, patient_id)
-    rows = await q.find(Observation.loinc_code == loinc).sort(*_CHART_ORDER).to_list()
+    rows = await Observation.find(
+        Observation.patient_id == patient.id, Observation.loinc_code == loinc,
+    ).sort(*_CHART_ORDER).to_list()
     points, excluded, unit, display = _charted(rows, loinc)
 
-    await record("read", "series", loinc, patient_id=patient.id)
     ins = analyse([p.model_dump() for p in points], loinc)
     return Series(
         loinc_code=loinc, display=display, unit=unit,
@@ -334,8 +333,7 @@ _ATTENTION_ORDER = ("-collected_at", "-_id")
 
 @router.get("/{patient_id}/attention", response_model=Attention)
 async def attention(
-    patient_id: str,
-    user: User = Depends(current_user),
+    patient: Patient = Depends(access.require_patient(resource="attention")),
 ):
     """Everything currently worth a human's attention for this patient.
 
@@ -349,8 +347,9 @@ async def attention(
     it was judged against, where that interval came from, and the threshold it
     crossed, so the reader can reach the same conclusion themselves.
     """
-    patient, q = await repo.patient_observations(user, patient_id)
-    rows = await q.sort(*_ATTENTION_ORDER).to_list()
+    rows = await Observation.find(
+        Observation.patient_id == patient.id
+    ).sort(*_ATTENTION_ORDER).to_list()
 
     critical: list[AttentionItem] = []
     abnormal: list[AttentionItem] = []
@@ -391,7 +390,6 @@ async def attention(
         )
         (critical if crit else abnormal).append(item)
 
-    await record("read", "attention", patient_id=patient.id)
     return Attention(
         critical=critical, abnormal=abnormal,
         assessed_within_limits=assessed_within,
@@ -473,15 +471,16 @@ class DerivedOut(BaseModel):
 
 
 @router.get("/{patient_id}/derived", response_model=DerivedOut)
-async def derived_values(patient_id: str, user: User = Depends(current_user)):
+async def derived_values(
+    patient: Patient = Depends(access.require_patient(access.CAN_READ, "list", "series")),
+):
     """Values computed from the measured ones — eGFR, anion gap, and the rest.
 
     Only possible because the cascade and the conversion table already
     established that two rows on two reports are the same analyte in a unit
     arithmetic can be done with. Every value states its formula and its inputs.
     """
-    patient, q = await repo.patient_observations(user, patient_id)
-    rows = await q.to_list()
+    rows = await Observation.find(Observation.patient_id == patient.id).to_list()
 
     dob_raw = decrypt_str(patient.dob_enc)
     dob = date.fromisoformat(dob_raw) if dob_raw else None
@@ -514,7 +513,6 @@ async def derived_values(patient_id: str, user: User = Depends(current_user)):
         )
         unavailable.append(f"eGFR needs the record's {missing}.")
 
-    await record("list", "series", patient_id=patient.id)
     return DerivedOut(series=list(grouped.values()), unavailable=unavailable)
 
 
@@ -529,9 +527,8 @@ ALL_KEY = "all"
 
 @router.get("/{patient_id}/panel-trends", response_model=PanelTrends)
 async def panel_trends(
-    patient_id: str,
     panel: str = Query(min_length=2, max_length=32),
-    user: User = Depends(current_user),
+    patient: Patient = Depends(access.require_patient(resource="series", resource_param="panel")),
 ):
     """Every analyte in one panel, over one shared time axis.
 
@@ -567,9 +564,9 @@ async def panel_trends(
     if key is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such panel")
 
-    patient, q = await repo.patient_observations(user, patient_id)
-    rows = await q.find(
-        Observation.loinc_code != None  # noqa: E711 - Beanie builds a Mongo query
+    rows = await Observation.find(
+        Observation.patient_id == patient.id,
+        Observation.loinc_code != None,  # noqa: E711 - Beanie builds a Mongo query
     ).sort(*_CHART_ORDER).to_list()
 
     by_code: dict[str, list[Observation]] = {}
@@ -591,7 +588,6 @@ async def panel_trends(
     tracks.sort(key=lambda t: (-len(t.points), t.display or ""))
 
     dates = [p.collected_at for t in tracks for p in t.points if p.collected_at]
-    await record("read", "series", key, patient_id=patient.id)
     return PanelTrends(
         panel=key, panel_label=label, tracks=tracks,
         first_at=min(dates) if dates else None,
@@ -601,14 +597,13 @@ async def panel_trends(
 
 @router.get("/{patient_id}/panels", response_model=list[PanelEntry])
 async def panels(
-    patient_id: str,
     min_points: int = Query(default=1, ge=1, le=100),
-    user: User = Depends(current_user),
+    patient: Patient = Depends(access.require_patient(access.CAN_READ, "list", "observation")),
 ):
     """List every analyte the user has data for — what is chartable, and what needs attention."""
-    patient, q = await repo.patient_observations(user, patient_id)
-    rows = await q.find(
-        Observation.loinc_code != None  # noqa: E711 - Beanie builds a Mongo query, not a bool
+    rows = await Observation.find(
+        Observation.patient_id == patient.id,
+        Observation.loinc_code != None,  # noqa: E711 - Beanie builds a Mongo query, not a bool
     ).sort("+collected_at").to_list()
 
     grouped: dict[str, list[Observation]] = {}
@@ -634,7 +629,6 @@ async def panels(
         )
         for code, obs in grouped.items()
     ]
-    await record("list", "observation", patient_id=patient.id)
     out = [p for p in out if p.count >= min_points]
     # Out-of-range analytes first: those are what the user opened the app for.
     out.sort(key=lambda p: (p.latest_flag in ("normal", "unknown"), p.display or ""))
@@ -642,7 +636,9 @@ async def panels(
 
 
 @router.get("/{patient_id}/fhir")
-async def fhir_export(patient_id: str, user: User = Depends(current_user)):
+async def fhir_export(
+    patient: Patient = Depends(access.require_patient(access.CAN_READ, "download", "observation")),
+):
     """Return the whole record as a FHIR R4 Bundle, to take to another system.
 
     Every row goes out, including the ones no chart shows: an export that
@@ -650,15 +646,15 @@ async def fhir_export(patient_id: str, user: User = Depends(current_user)):
     record from the one stored. See `pipeline/fhir.py` for what is and is not
     asserted about each.
     """
-    patient, q = await repo.patient_observations(user, patient_id)
-    rows = await q.sort(*_CHART_ORDER).to_list()
+    rows = await Observation.find(
+        Observation.patient_id == patient.id
+    ).sort(*_CHART_ORDER).to_list()
     dob_raw = decrypt_str(patient.dob_enc)
     body = fhir.bundle(
         str(patient.id), patient.display_name,
         date.fromisoformat(dob_raw) if dob_raw else None,
         decrypt_str(patient.sex_at_birth_enc), rows,
     )
-    await record("download", "observation", patient_id=patient.id)
     return JSONResponse(body, media_type="application/fhir+json", headers={
         "Content-Disposition": 'attachment; filename="labledger-fhir.json"'})
 

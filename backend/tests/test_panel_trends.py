@@ -13,6 +13,7 @@ import pytest
 
 from app.models.observation import Observation
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -125,9 +126,7 @@ async def test_an_unknown_panel_is_404_not_an_empty_chart(client, account):
 
 async def test_panel_trends_needs_a_grant(client, account):
     _, pid = await loaded(client, account)
-    other = await client.post("/api/auth/register", json={
-        "email": "nosy@example.com", "name": "N", "password": "correct-horse-battery"})
-    h2 = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    h2 = await signup(client, "nosy@example.com", "N")
 
     r = await client.get(f"/api/observations/{pid}/panel-trends?panel=cbc", headers=h2)
     assert r.status_code == 404  # 404, never 403 — see access.py

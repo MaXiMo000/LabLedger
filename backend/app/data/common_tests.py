@@ -97,6 +97,7 @@ _COUNT_UNIT = re.compile(r"/\s*u?L\b|/\s*mm3|cells|thousand|million|10\*|x\s*10|
 
 
 def unit_kind(unit: str | None) -> str | None:
+    """Say whether a printed unit is a percentage, a count, or neither."""
     if not unit:
         return None
     if "%" in unit:

@@ -5,7 +5,7 @@ have; a lost phone must not mean a lost account; and requiring a second factor
 must never lock somebody out of the screen where they would turn it on.
 """
 
-import time
+import asyncio
 from datetime import timedelta
 
 import pytest
@@ -17,8 +17,8 @@ from app.security import (
     hash_recovery_code,
     new_recovery_codes,
     take_recovery_code,
-    totp_at,
 )
+from tests.conftest import next_code, share, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -27,20 +27,16 @@ PASSWORD = "correct-horse-battery"
 
 async def register(client, email="a@example.com"):
     client.cookies.clear()
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": email.split("@")[0], "password": PASSWORD})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email, password=PASSWORD)
 
 
-def code_for(secret):
-    return totp_at(secret, int(time.time()) // 30)
 
 
 async def enrol(client, h):
     """Run the whole enrolment and return (secret, recovery_codes)."""
     setup = (await client.post("/api/auth/mfa/setup", headers=h)).json()
     r = await client.post("/api/auth/mfa/enable", headers=h,
-                          json={"code": code_for(setup["secret"])})
+                          json={"code": next_code(setup["secret"])})
     assert r.status_code == 200, r.text
     return setup["secret"], r.json()["codes"]
 
@@ -62,7 +58,7 @@ async def test_setup_offers_a_qr_and_the_key_for_the_same_secret(client):
     assert "currentColor" in s["qr_svg"]
 
     r = await client.post("/api/auth/mfa/enable", headers=h,
-                          json={"code": code_for(s["secret"])})
+                          json={"code": next_code(s["secret"])})
     assert r.status_code == 200
 
 
@@ -125,7 +121,7 @@ async def test_reissuing_replaces_the_old_codes(client):
     secret, old = await enrol(client, h)
 
     r = await client.post("/api/auth/mfa/recovery", headers=h,
-                          json={"code": code_for(secret)})
+                          json={"code": next_code(secret)})
     assert r.status_code == 200
     new = r.json()["codes"]
     assert set(new).isdisjoint(old)
@@ -148,7 +144,7 @@ async def test_reissuing_needs_a_current_code(client):
 async def test_turning_mfa_off_destroys_the_recovery_codes(client):
     h = await register(client)
     secret, codes = await enrol(client, h)
-    await client.post("/api/auth/mfa/disable", headers=h, json={"code": code_for(secret)})
+    await client.post("/api/auth/mfa/disable", headers=h, json={"code": next_code(secret)})
 
     user = await User.find_one(User.email == "a@example.com")
     assert user.recovery_hashes == []
@@ -171,9 +167,6 @@ async def test_take_recovery_code_consumes_exactly_one():
 
 # --- enforcement -------------------------------------------------------------
 
-async def share(client, owner_h, pid, email):
-    await client.post(f"/api/patients/{pid}/access", headers=owner_h,
-                      json={"email": email, "role": "clinician"})
 
 
 async def setup_shared(client):
@@ -181,7 +174,7 @@ async def setup_shared(client):
     pid = (await client.post("/api/patients", headers=owner,
                              json={"display_name": "Shared"})).json()["id"]
     other = await register(client, "clin@example.com")
-    await share(client, owner, pid, "clin@example.com")
+    await share(pid, "clin@example.com", "clinician")
     return owner, other, pid
 
 
@@ -410,3 +403,45 @@ async def test_the_grace_clock_survives_an_admin_reset(client):
 
     target = await User.find_one(User.email == "victim@example.com")
     assert target.mfa_required_since is not None
+
+
+# --- a code is good once ---------------------------------------------------------
+
+async def test_a_code_cannot_be_used_twice(client):
+    """A code stays valid for its whole drift window, so one read over a
+    shoulder or relayed from a phishing page used to work again inside it."""
+    h = await register(client)
+    secret, _ = await enrol(client, h)
+    code = next_code(secret)
+
+    client.cookies.clear()
+    first = await client.post("/api/auth/login", json={
+        "email": "a@example.com", "password": PASSWORD, "code": code})
+    assert first.status_code == 200
+    client.cookies.clear()
+    again = await client.post("/api/auth/login", json={
+        "email": "a@example.com", "password": PASSWORD, "code": code})
+    assert again.status_code == 401
+    assert "already been used" in again.json()["detail"]
+
+
+async def test_the_enrolment_code_is_spent_too(client):
+    h = await register(client)
+    setup = (await client.post("/api/auth/mfa/setup", headers=h)).json()
+    code = next_code(setup["secret"])
+    assert (await client.post("/api/auth/mfa/enable", headers=h,
+                              json={"code": code})).status_code == 200
+    r = await client.post("/api/auth/mfa/disable", headers=h, json={"code": code})
+    assert r.status_code == 401
+
+
+async def test_two_requests_racing_with_one_code_let_one_through(client):
+    """The unique index decides, not a read-then-write in Python."""
+    h = await register(client)
+    secret, _ = await enrol(client, h)
+    code = next_code(secret)
+    a, b = await asyncio.gather(
+        client.post("/api/auth/mfa/recovery", headers=h, json={"code": code}),
+        client.post("/api/auth/mfa/recovery", headers=h, json={"code": code}),
+    )
+    assert sorted([a.status_code, b.status_code]) == [200, 401]

@@ -3,23 +3,19 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, status
 from pydantic import BaseModel
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 
-from app import access, repo
-from app.audit import record
+from app import access, blobs, repo
 from app.config import settings
 from app.deps import current_user
-from app.models.document import DocStatus, LabDocument
+from app.models.document import DocStatus, DocumentMeta, LabDocument
 from app.models.observation import Observation
-from app.models.user import User
-from app.security import decrypt_field, encrypt_field
+from app.models.patient import Patient
+from app.models.user import User, utcnow
+from app.ratelimit import limiter
 from app.throttle import guard_queue_depth, guard_storage, storage_used
 from app.tidewatch_metrics import track
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
-
-limiter = Limiter(key_func=get_remote_address, enabled=not settings.is_test)
 
 PDF_MAGIC = b"%PDF-"
 
@@ -93,11 +89,11 @@ class DocumentDetail(DocumentOut):
              status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit("30/hour")
 async def upload(
-    request: Request, patient_id: str, file: UploadFile,
+    request: Request, file: UploadFile,
+    patient: Patient = Depends(access.require_patient(access.CAN_UPLOAD, "create", "document")),
     user: User = Depends(current_user),
 ):
     """Accept a PDF for one patient, store it encrypted, and queue it."""
-    patient = await access.require(user, patient_id, access.CAN_UPLOAD)
     # Checked before the body is read: refusing a 25 MB upload after receiving
     # it spends the bandwidth anyway.
     await guard_queue_depth(user)
@@ -105,15 +101,19 @@ async def upload(
     # spending the bandwidth, then again below once the real size is known.
     used = await storage_used(user)
     guard_storage(used)
-    data = await file.read()
+    # In chunks, stopping one byte past the cap: `BodyLimit` already bounds the
+    # whole request, and this bounds the file itself without holding more of it.
+    data = bytearray()
+    while chunk := await file.read(1024 * 1024):
+        data += chunk
+        if len(data) > settings.max_upload_bytes:
+            raise HTTPException(
+                status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                f"File exceeds {settings.max_upload_bytes // (1024*1024)} MB",
+            )
 
     if not data:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Empty file")
-    if len(data) > settings.max_upload_bytes:
-        raise HTTPException(
-            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            f"File exceeds {settings.max_upload_bytes // (1024*1024)} MB",
-        )
     # Magic bytes, not the extension or the client-supplied content type: both
     # are attacker-controlled.
     if not data.startswith(PDF_MAGIC):
@@ -136,10 +136,9 @@ async def upload(
         filename=(file.filename or "upload.pdf")[:200],
         sha256=digest,
         size_bytes=len(data),
-        blob_enc=encrypt_field(data),
+        blob_id=await blobs.put(data),
     )
     await doc.insert()
-    await record("create", "document", doc.id, patient_id=patient.id)
 
     pool = request.app.state.arq
     if pool is None:
@@ -156,10 +155,14 @@ async def upload(
 
 @router.get("/{patient_id}", response_model=list[DocumentOut])
 async def list_documents(
-    patient_id: str, user: User = Depends(current_user), limit: int = 50
+    patient: Patient = Depends(access.require_patient(access.CAN_READ, "list", "document")),
+    limit: int = 50,
 ):
     """List one patient's reports, newest first."""
-    docs = await repo.list_documents(user, patient_id, min(limit, 200))
+    docs = await (
+        LabDocument.find(LabDocument.patient_id == patient.id)
+        .project(DocumentMeta).sort("-created_at").limit(min(limit, 200)).to_list()
+    )
     return [DocumentOut.of(d) for d in docs]
 
 
@@ -175,8 +178,10 @@ async def get_document(document_id: str, user: User = Depends(current_user)):
 @router.get("/item/{document_id}/file")
 async def get_file(document_id: str, user: User = Depends(current_user)):
     """Stream the decrypted PDF back to its owner."""
-    doc = await repo.get_document(user, document_id)
-    if doc.blob_enc is None:
+    # The stored PDF carries far more than the extracted rows; taking a copy of
+    # it is the single most sensitive action in the API.
+    doc = await repo.get_document(user, document_id, action="download")
+    if doc.blob_id is None:
         # 410, not 404. The document is right here and its results are on the
         # chart; what is gone is the stored page, disposed of on schedule.
         # Answering "not found" would send someone hunting for a bug.
@@ -185,11 +190,8 @@ async def get_file(document_id: str, user: User = Depends(current_user)):
             "The stored PDF for this report has been disposed of under the "
             "retention policy. Its results are unaffected.",
         )
-    # The stored PDF carries far more than the extracted rows; taking a copy of
-    # it is the single most sensitive action in the API.
-    await record("download", "document", doc.id, patient_id=doc.patient_id)
     return Response(
-        content=decrypt_field(doc.blob_enc),
+        content=await blobs.get(doc.blob_id),
         media_type="application/pdf",
         headers={
             # inline+nosniff: the browser renders it, never treats it as script.
@@ -210,8 +212,8 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
     id — so it was the cheaper way to load the worker, and on Render that worker
     shares a process with the API.
     """
-    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD)
-    if doc.blob_enc is None:
+    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD, "reprocess")
+    if doc.blob_id is None:
         # Nothing left to extract from. Re-queueing would mark the document
         # failed a minute later, which looks like a bug rather than a policy.
         raise HTTPException(
@@ -220,9 +222,8 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
             "be processed again. Upload it afresh if you still have it.",
         )
     await guard_queue_depth(user)
-    doc.status, doc.error = "queued", None
+    doc.status, doc.error, doc.in_flight_since = "queued", None, utcnow()
     await doc.save()
-    await record("reprocess", "document", doc.id, patient_id=doc.patient_id)
     if pool := request.app.state.arq:
         async with track("queue", "queue"):
             await pool.enqueue_job("process_document", str(doc.id))
@@ -232,7 +233,7 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
 @router.delete("/item/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_document(document_id: str, user: User = Depends(current_user)):
     """Delete a document and cascade to its observations."""
-    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD)
+    doc = await repo.get_document(user, document_id, access.CAN_UPLOAD, "delete")
     await Observation.find(Observation.document_id == doc.id).delete()
     await doc.delete()
-    await record("delete", "document", doc.id, patient_id=doc.patient_id)
+    await blobs.delete(doc.blob_id)  # last: a failure leaves an orphan file, not a dangling id

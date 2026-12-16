@@ -7,6 +7,7 @@ import pytest
 from app.models.alias import Alias
 from app.models.observation import Observation
 from app.worker import process_document
+from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -15,9 +16,7 @@ PDF = (Path(__file__).parent / "fixtures" / "quest_style.pdf").read_bytes()
 
 async def setup_doc(client, email="rev@example.com"):
     """Upload and process one document. Returns (headers, patient_id, document_id)."""
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": "Reviewer", "password": "correct-horse-battery"})
-    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    h = await signup(client, email, "Reviewer")
     pid = (await client.post("/api/patients", headers=h,
            json={"display_name": "Subject", "dob": "1996-04-12",
                  "sex_at_birth": "M"})).json()["id"]
@@ -40,9 +39,7 @@ async def test_queue_is_scoped_to_patients_you_can_reach(client):
     """Under the patient model an unreachable queue answers 404, not an empty
     list: an empty list would confirm the patient exists."""
     h, pid, _ = await setup_doc(client, "owner@example.com")
-    other = await client.post("/api/auth/register", json={
-        "email": "other@example.com", "name": "Other", "password": "correct-horse-battery"})
-    h2 = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    h2 = await signup(client, "other@example.com", "Other")
 
     assert (await client.get(f"/api/review/{pid}", headers=h)).json() != []
     assert (await client.get(f"/api/review/{pid}", headers=h2)).status_code == 404
@@ -155,9 +152,7 @@ async def test_confirming_an_unknown_loinc_code_is_rejected(client):
 async def test_cannot_confirm_another_users_observation(client):
     h, pid, _ = await setup_doc(client, "owner2@example.com")
     item = (await client.get(f"/api/review/{pid}", headers=h)).json()[0]
-    other = await client.post("/api/auth/register", json={
-        "email": "attacker2@example.com", "name": "X", "password": "correct-horse-battery"})
-    h2 = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    h2 = await signup(client, "attacker2@example.com", "X")
     r = await client.post(f"/api/review/item/{item['observation_id']}/confirm",
                           json={"loinc_code": "2276-4"}, headers=h2)
     assert r.status_code == 404
@@ -166,7 +161,7 @@ async def test_cannot_confirm_another_users_observation(client):
 # --- search: the backstop must be able to reach any code -------------------
 
 async def test_search_finds_codes_by_name(client):
-    h, pid, _ = await setup_doc(client)
+    h, _, _ = await setup_doc(client)
     hits = (await client.get("/api/review/loinc/search?q=ferritin", headers=h)).json()
     assert any(x["loinc_code"] == "2276-4" for x in hits)
 
@@ -174,7 +169,7 @@ async def test_search_finds_codes_by_name(client):
 async def test_search_reaches_codes_the_cascade_would_never_auto_match(client):
     """40k codes are excluded from auto-matching. If a human could not reach
     them here, the review queue would be a dead end, not a backstop."""
-    h, pid, _ = await setup_doc(client)
+    h, _, _ = await setup_doc(client)
     hits = (await client.get("/api/review/loinc/search?q=galactose&limit=50", headers=h)).json()
     assert hits
     assert any(not x["auto_matchable"] for x in hits)

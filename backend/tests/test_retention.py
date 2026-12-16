@@ -19,6 +19,10 @@ from app.worker import process_document
 
 pytestmark = pytest.mark.asyncio
 
+
+async def stored_files() -> int:
+    return await LabDocument.get_pymongo_collection().database["pdfs.files"].count_documents({})
+
 PDF = (Path(__file__).parent / "fixtures" / "quest_style.pdf").read_bytes()
 
 
@@ -38,7 +42,7 @@ async def test_disposal_is_off_unless_asked_for(client, account):
     the wrong way round."""
     await uploaded(client, account, age_days=9999)
     assert await purge_expired_blobs(days=0) == 0
-    assert (await LabDocument.find_one()).blob_enc is not None
+    assert (await LabDocument.find_one()).blob_id is not None
 
 
 async def test_the_results_survive_the_document_they_came_from(client, account):
@@ -51,8 +55,9 @@ async def test_the_results_survive_the_document_they_came_from(client, account):
     assert await purge_expired_blobs(days=365) == 1
 
     doc = await LabDocument.get(doc_id)
-    assert doc.blob_enc is None
+    assert doc.blob_id is None
     assert doc.blob_purged_at is not None
+    assert await stored_files() == 0  # the file itself is gone, not just unlinked
     # Everything read out of it is untouched, including the printed names that
     # make a number traceable.
     rows = await Observation.find(Observation.document_id == doc.id).to_list()
@@ -63,7 +68,7 @@ async def test_the_results_survive_the_document_they_came_from(client, account):
 async def test_a_document_inside_its_retention_is_left_alone(client, account):
     await uploaded(client, account, age_days=10)
     assert await purge_expired_blobs(days=365) == 0
-    assert (await LabDocument.find_one()).blob_enc is not None
+    assert (await LabDocument.find_one()).blob_id is not None
 
 
 async def test_purging_twice_disposes_of_nothing_the_second_time(client, account):

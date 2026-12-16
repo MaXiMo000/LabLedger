@@ -1,8 +1,8 @@
 """Reading the audit trail.
 
 Deliberately read-only: no route updates or deletes an entry, because a log
-that can be edited is evidence of nothing. Callers see only their own trail
-today; Step 3 scopes it by patient once patients exist.
+that can be edited is evidence of nothing. Anyone may read their own trail; a
+record's owner may read everything done to that record.
 """
 
 from datetime import datetime
@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from app import access
 from app.deps import current_user
 from app.models.audit import AuditEntry
+from app.models.patient import Patient
 from app.models.user import User
 
 router = APIRouter(prefix="/api/audit", tags=["audit"])
@@ -31,9 +32,8 @@ class AuditOut(BaseModel):
 
 @router.get("/patient/{patient_id}", response_model=list[AuditOut])
 async def patient_trail(
-    patient_id: str,
     limit: int = Query(default=200, ge=1, le=1000),
-    user: User = Depends(current_user),
+    patient: Patient = Depends(access.require_patient(access.CAN_MANAGE, "read", "audit")),
 ):
     """Who has touched this record, newest first.
 
@@ -41,7 +41,6 @@ async def patient_trail(
     clinicians — is itself sensitive, and is the reason the answer belongs to
     whoever is accountable for the record rather than to anyone who can read it.
     """
-    patient = await access.require(user, patient_id, access.CAN_MANAGE)
     rows = await (
         AuditEntry.find(AuditEntry.patient_id == patient.id)
         .sort("-at").limit(limit).to_list()

@@ -22,9 +22,11 @@ worse than admitting you do not know.
 docker compose up --build
 ```
 
-Then open <http://localhost:8080> and sign in as `demo@example.com` /
-`labledger-demo-only`. The record holds six generated reports from three
-"labs" across three years, read by the same pipeline an upload goes through:
+Then open <http://localhost:8080> and choose **Look around a demo record**: one
+click opens it read-only, as a throwaway visitor that can change nothing. Or
+sign in as `demo@example.com` / `labledger-demo-only` to own it. The record
+holds six generated reports from three "labs" across three years, read by the
+same pipeline an upload goes through:
 ferritin falls from 96 to 18 ng/mL, and the third lab prints it as
 `FERRTN SER` in µg/L, so the names and units reconcile into one line.
 
@@ -149,7 +151,7 @@ a child are both ordinary, so the **subject** of the data is separate from the
 
 ```
 User ──Access(role, expires_at)──► Patient ──► Documents ──► Observations
-                     │                            │
+                     │                            │      └─► the PDF, encrypted, in GridFS
                      │                            └─ DOB, sex, MRN (encrypted)
 User ──► Aliases (per-user: how a lab prints things, not whose body it is)
 User ──► Sessions (one per device; the access token names one)
@@ -167,10 +169,12 @@ AuditEntry ──► actor + patient + action
 A nurse cannot confirm a mapping on purpose. Deciding what a number *is* is a
 clinical judgement.
 
-**Sharing.** Grant by email to an existing account, or send an invitation link
-to somebody who has none — accepting needs the link *and* the invited address,
-because registration does not verify email. Grants can carry an expiry, for a
-locum covering a shift. Ownership can be transferred.
+**Sharing.** Every grant is an invitation: a link mailed to the address, which
+gives access only when someone signed in as that confirmed address accepts it.
+The owner gets the same answer whether or not the address has an account, so
+sharing cannot be used to find out who does. A grant can carry an expiry, for a
+locum covering a shift. Ownership is handed over the same way, and the old
+owner steps down to clinician only once the new one accepts.
 
 ---
 
@@ -183,14 +187,17 @@ locum covering a shift. Ownership can be transferred.
 | Revocation | the token names a `Session`, resolved on **every request** |
 | Stolen cookie | a replayed refresh token ends the session and is logged |
 | Idle | 30 min server-side; the client clears the screen a minute earlier |
-| Second factor | TOTP (RFC 6238), QR or typed key, recovery codes, enforced after a grace period |
-| Guessing | per-IP limits *and* a per-account cooldown on wrong codes |
-| Ownership | enforced in `repo.py` at the query layer, never per-handler |
+| Second factor | TOTP (RFC 6238), QR or typed key, each code accepted once, recovery codes, enforced after a grace period |
+| Sign-up | the address is proven before an account exists; Google links only on request, never by address, and still asks for TOTP |
+| Guessing | one Redis-backed limiter (per account when signed in, per proxy-verified address otherwise) *and* a per-account cooldown on wrong codes |
+| Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — never confirm someone else's record exists |
+| Parsing | each PDF in a child process with no secrets, capped in memory and time, tried once |
 | At rest | PDF bytes, extracted text, DOB, sex, MRN, TOTP secret — AES-256-GCM |
 | Logs | ids only. Never a filename: `oncology_panel.pdf` is a diagnosis |
 | Caching | every response is `private, no-store` — PHI never reaches a disk cache or an intermediary proxy |
-| Audit | every read and write of clinical data, append-only, survives account deletion |
+| Browser | a same-origin content policy with no inline code and no framing; fonts bundled, nothing third-party |
+| Audit | every read and write of clinical data, recorded before anything is served; append-only and hash-chained, so an edit shows; a failed write refuses the request |
 
 Two rules shape most of it. **Access and audit both live at one choke point**,
 because thirty handlers means twenty-nine correct ones and one that forgot —
@@ -226,6 +233,15 @@ cd ../frontend && npm install
 `FIELD_ENCRYPTION_KEY` must be 32 bytes, base64:
 `python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"`
 
+**The demo record on a deployment.** `scripts/seed_demo.py --no-password` loads
+the six synthetic reports under an owner that cannot sign in; *Look around a
+demo record* then opens it read-only for anyone, each visitor on a throwaway
+account that expires after two hours and is deleted by the worker.
+
+**Cold starts.** On a free instance the API sleeps when idle and takes about a
+minute and a half to wake. The app asks `/api/health` until it answers and says
+it is waking meanwhile, instead of letting the first request time out.
+
 ---
 
 ## Layout
@@ -234,14 +250,17 @@ cd ../frontend && npm install
 backend/app/
   main.py          middleware: security headers, audit context
   deps.py          the only sanctioned way a handler gets a User
-  access.py        who may reach which patient, and the MFA requirement
-  repo.py          the choke point: resolve access, record the access, return data
-  audit.py         append-only trail, written from repo.py not from handlers
+  access.py        the gate: reach, the second factor and the audit entry, together
+  repo.py          reaching a record by a document or observation id, through the gate
+  audit.py         append-only trail, written by the gate rather than by handlers
+  blobs.py         stored PDFs in GridFS (a Mongo document stops at 16 MB)
+  ratelimit.py     the one rate limiter, and whose request it is behind a proxy
   throttle.py      per-account cooldown on wrong codes
   security.py      passwords, tokens, field encryption, TOTP, recovery codes
-  worker.py        arq job: extract -> map -> finalise
+  worker.py        arq jobs: extract -> map -> finalise; nightly disposal; stalled-job reaper
   pipeline/
     extract.py     PDF -> rows
+    sandbox.py     runs extract.py in a child process capped in memory and time
     mapping.py     the mapping cascade
     units.py       hand-audited conversion table
     ranges.py      age- and sex-aware reference intervals
@@ -253,8 +272,8 @@ backend/app/
 frontend/src/
   api/client.js    token in a closure, single-flight refresh
   auth/            session state, idle lock
-  screens/         Trends, Reports, Upload, Review, Record, Security, Invite, Privacy
-  components/      Select, Modal, IntervalRail
+  screens/         Trends, Reports, Upload, Review, Record, Security, Invite, Privacy, Demo
+  components/      Select, Modal, IntervalRail, Waiting (the cold-start notice)
   styles/tokens.css   the design system
 ```
 
@@ -266,10 +285,16 @@ frontend/src/
 cd backend && .venv/bin/python -m pytest -q
 ```
 
-420 tests. They run against a real MongoDB (`labledger_test`) rather than
-mocks, because the things worth testing here are queries and indexes —
+More than 500 backend tests, and the frontend's own under `npm test`. The
+backend's run against a real MongoDB (`labledger_test`) rather than mocks,
+because the things worth testing here are queries and indexes —
 `test_extract.py`, `test_real_world.py` and `test_totp_vectors.py` are the
 exceptions, calling pure functions directly with no database needed.
+
+`test_choke_point.py` drives every route that names a patient and asserts the
+three things the gate promises for each: a stranger gets 404, an overdue second
+factor gets 403, and the owner's call leaves an audit entry. A route that skips
+the gate fails the build.
 
 The suite takes around twenty minutes against a remote Atlas cluster, and
 **cannot be parallelised on a free tier** — each `pytest-xdist` worker needs
@@ -277,10 +302,11 @@ its own database, each needs its own copy of the 58k-row LOINC table, and four
 of those exceeds 512 MB and blocks writes on the whole cluster. A local `mongod`
 or a paid tier is the fix; a flag is not.
 
-Against a local `mongod` the whole suite finishes in **under two minutes**,
-which is what CI does — a `mongo:7` service container, seeded from the LOINC
-subset committed under `backend/data/`, so it needs no network and no Atlas
-tier. Locally:
+Against a local `mongod` the whole suite finishes in a few minutes, which is
+what CI does — a `mongo:7` service container, seeded from the LOINC subset
+committed under `backend/data/`, so it needs no network and no Atlas tier. CI
+also lints with `ruff` and `oxlint`, builds the frontend, and brings the
+compose demo up and signs in to it. Locally:
 
 ```bash
 docker run -d -p 27017:27017 mongo:7

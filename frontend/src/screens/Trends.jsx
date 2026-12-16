@@ -8,6 +8,7 @@ import PanelTrends from "./PanelTrends";
 import Provenance from "./Provenance";
 import RiverView from "./RiverView";
 import TrendChart from "./TrendChart";
+import { formatDay } from "../dates";
 import "./Trends.css";
 
 /**
@@ -110,7 +111,7 @@ function Series({ loinc, unit, onInspect, patientId }) {
           {points.map((p) => (
             <tr key={p.observation_id}>
               <td className="num">
-                {p.collected_at ? new Date(p.collected_at).toLocaleDateString() : "—"}
+                {p.collected_at ? formatDay(p.collected_at) : "—"}
               </td>
               <td className="num">
                 {p.operator}
@@ -253,7 +254,7 @@ function Calculated({ data }) {
                   {[...s.points].reverse().map((pt) => (
                     <tr key={pt.collected_at}>
                       <td className="num">
-                        {new Date(pt.collected_at).toLocaleDateString()}
+                        {formatDay(pt.collected_at)}
                       </td>
                       <td className="num">
                         {pt.value} <span className="unit">{s.unit}</span>
@@ -285,7 +286,7 @@ export default function Trends() {
   const [openPanel, setOpenPanel] = useState(null);
   const [inspecting, setInspecting] = useState(null);
   const [river, setRiver] = useState(false);
-  const { activeId } = usePatient();
+  const { activeId, patients, loading } = usePatient();
 
   const { data: panels, isPending, error } = useQuery({
     queryKey: ["panels", activeId],
@@ -299,6 +300,18 @@ export default function Trends() {
     enabled: Boolean(activeId),
   });
 
+  // A new account has no record yet, so there is never an active one to load.
+  if (!loading && patients.length === 0) {
+    return (
+      <div className="empty">
+        <h2 className="empty__title">No records yet</h2>
+        <p className="empty__body">
+          Start one with Add a record at the top, for yourself or someone you
+          look after. Then add a lab report and LabLedger will read it.
+        </p>
+      </div>
+    );
+  }
   if (!activeId || isPending) return <p className="muted">Loading results…</p>;
   if (error) return <p className="muted">Could not load results.</p>;
 

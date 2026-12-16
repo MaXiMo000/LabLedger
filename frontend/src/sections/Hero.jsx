@@ -47,6 +47,7 @@ export default function Hero() {
               See how it resolves
               <span className="btn__arrow" aria-hidden="true">↓</span>
             </a>
+            <a className="btn btn--quiet" href="/demo">Look around a demo record</a>
             <a className="btn btn--quiet" href="/privacy">What happens to your data</a>
           </div>
         </div>
@@ -94,7 +95,7 @@ export default function Hero() {
           <div className="resolved rise" style={{ "--d": "780ms" }}>
             <div className="resolved__head">
               <span className="resolved__code num">2276-4</span>
-              <span className="resolved__stage">stage 1 · exact · 0.95</span>
+              <span className="resolved__stage">stage 02 · exact · 0.95</span>
             </div>
             <p className="resolved__name">Ferritin [Mass/volume] in Serum or Plasma</p>
 

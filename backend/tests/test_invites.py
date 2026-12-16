@@ -11,11 +11,14 @@ address was invited can register it first. Accepting therefore needs the link
 *and* the address, and the tests below assert that neither half is sufficient.
 """
 
+from datetime import timedelta
+
 import pytest
 
 from app.models.invite import Invite
 from app.models.patient import Access
 from app.models.user import User, utcnow
+from tests.conftest import share, signup
 
 pytestmark = pytest.mark.asyncio
 
@@ -24,9 +27,7 @@ PASSWORD = "correct-horse-battery"
 
 async def register(client, email):
     client.cookies.clear()  # each account is its own browser
-    r = await client.post("/api/auth/register", json={
-        "email": email, "name": email.split("@")[0], "password": PASSWORD})
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    return await signup(client, email, password=PASSWORD)
 
 
 async def make_patient(client, h, name="Subject"):
@@ -182,21 +183,39 @@ async def test_only_an_owner_can_invite(client):
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
     clin = await register(client, "clin@example.com")
-    await client.post(f"/api/patients/{pid}/access", headers=owner,
-                      json={"email": "clin@example.com", "role": "clinician"})
+    await share(pid, "clin@example.com", "clinician")
 
     assert (await invite(client, clin, pid, "x@example.com")).status_code == 404
     assert (await client.get(f"/api/patients/{pid}/invites", headers=clin)).status_code == 404
 
 
-async def test_inviting_an_existing_account_says_to_grant_instead(client):
-    """Two ways to do one thing is how one of them ends up wrong."""
+async def test_an_existing_account_is_invited_like_anyone_else(client):
+    """One way to share a record, for every address: refusing a known one
+    with 409 told any owner who holds an account here."""
     owner = await register(client, "owner@example.com")
     pid = await make_patient(client, owner)
-    await register(client, "has@example.com")
+    has = await register(client, "has@example.com")
 
     r = await invite(client, owner, pid, "has@example.com")
-    assert r.status_code == 409
+    assert r.status_code == 201
+    claimed = await client.post("/api/auth/invites/claim", headers=has,
+                                json={"token": token_of(r.json()["link"])})
+    assert claimed.status_code == 200
+
+
+async def test_a_locums_access_ends_when_the_offer_said(client):
+    """The expiry is set on the offer and carried into the grant it becomes."""
+    owner = await register(client, "owner@example.com")
+    pid = await make_patient(client, owner)
+    locum = await register(client, "locum@example.com")
+    shift_end = utcnow() + timedelta(hours=8)
+
+    r = await client.post(f"/api/patients/{pid}/invites", headers=owner, json={
+        "email": "locum@example.com", "role": "clinician", "expires_at": shift_end.isoformat()})
+    await client.post("/api/auth/invites/claim", headers=locum,
+                      json={"token": token_of(r.json()["link"])})
+    grant = await Access.find_one(Access.role == "clinician")
+    assert abs(grant.expires_at - shift_end) < timedelta(seconds=1)
 
 
 async def test_re_inviting_replaces_the_outstanding_link(client):
@@ -261,3 +280,25 @@ async def test_accepting_is_recorded_against_the_patient(client):
     grant = await Access.find_one(Access.role == "nurse")
     owner_user = await User.find_one(User.email == "owner@example.com")
     assert grant.granted_by == owner_user.id
+
+
+async def test_an_unconfirmed_account_cannot_accept(client):
+    """An invitation is claimed by address, so the address has to be proven:
+    an account from before addresses were confirmed is asked to confirm first."""
+    from app.models.session import Session
+    from app.security import create_access_token
+
+    owner = await register(client, "owner@example.com")
+    pid = await make_patient(client, owner)
+    link = (await invite(client, owner, pid, "legacy@example.com")).json()["link"]
+
+    legacy = User(email="legacy@example.com", name="Legacy")
+    await legacy.insert()
+    session = Session(user_id=legacy.id, refresh_hash="x")
+    await session.insert()
+    h = {"Authorization": "Bearer " + create_access_token(str(legacy.id), "user", str(session.id))}
+
+    r = await client.post("/api/auth/invites/claim", headers=h, json={"token": token_of(link)})
+    assert r.status_code == 403
+    assert r.headers.get("x-credential-valid") == "1"
+    assert await Access.find_one(Access.user_id == legacy.id) is None

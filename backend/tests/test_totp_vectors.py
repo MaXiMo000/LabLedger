@@ -79,8 +79,8 @@ def test_verify_totp_accepts_a_real_code_through_the_real_entry_point():
     `now`, not an RFC timestamp; that's fine, because totp_at is independently
     proven correct by every test above it in this file."""
     now = int(time.time()) // TOTP_STEP
-    assert verify_totp(RFC_SECRET, totp_at(RFC_SECRET, now), window=0) is True
-    assert verify_totp(RFC_SECRET, "000000", window=0) is False
+    assert verify_totp(RFC_SECRET, totp_at(RFC_SECRET, now), window=0) is not None
+    assert verify_totp(RFC_SECRET, "000000", window=0) is None
 
 
 def test_verify_totp_window_covers_clock_drift_but_not_further():
@@ -91,18 +91,18 @@ def test_verify_totp_window_covers_clock_drift_but_not_further():
     now = int(time.time()) // TOTP_STEP
     one_step_off = totp_at(RFC_SECRET, now + 1)
     two_steps_off = totp_at(RFC_SECRET, now + 2)
-    assert verify_totp(RFC_SECRET, one_step_off, window=1) is True
-    assert verify_totp(RFC_SECRET, two_steps_off, window=1) is False
+    assert verify_totp(RFC_SECRET, one_step_off, window=1) is not None
+    assert verify_totp(RFC_SECRET, two_steps_off, window=1) is None
 
 
 def test_verify_totp_rejects_malformed_input_without_touching_totp_at():
     """A non-digit or wrong-length code is refused by shape alone -- it
     should never reach totp_at (which would coerce or crash on it)."""
-    assert verify_totp(RFC_SECRET, "12345", window=1) is False   # too short
-    assert verify_totp(RFC_SECRET, "1234567", window=1) is False  # too long
-    assert verify_totp(RFC_SECRET, "12a456", window=1) is False   # not digits
-    assert verify_totp(RFC_SECRET, "", window=1) is False
-    assert verify_totp(RFC_SECRET, None, window=1) is False
+    assert verify_totp(RFC_SECRET, "12345", window=1) is None   # too short
+    assert verify_totp(RFC_SECRET, "1234567", window=1) is None  # too long
+    assert verify_totp(RFC_SECRET, "12a456", window=1) is None   # not digits
+    assert verify_totp(RFC_SECRET, "", window=1) is None
+    assert verify_totp(RFC_SECRET, None, window=1) is None
 
 
 # ---------- QR rendering ----------

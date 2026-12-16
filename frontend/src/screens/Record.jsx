@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api, messageFor } from "../api/client";
 import Modal from "../components/Modal";
 import Select from "../components/Select";
@@ -189,9 +190,6 @@ function AccessList({ patientId }) {
   const me = useAuth().user?.email?.toLowerCase();
   const [form, setForm] = useState({ email: "", role: "viewer" });
   const [error, setError] = useState(null);
-  // Set when the email has no account yet: the grant cannot proceed, but an
-  // invitation can. Holds the address so the offer is one click, not a retype.
-  const [noAccount, setNoAccount] = useState(null);
   const [link, setLink] = useState(null);
   const [handover, setHandover] = useState(false);
   const [newOwner, setNewOwner] = useState("");
@@ -213,40 +211,25 @@ function AccessList({ patientId }) {
     setError(null);
   };
 
+  // Every grant is an offer the recipient accepts from the link, whether or
+  // not the address has an account yet; the server answers the same either
+  // way, so this screen cannot tell who has one either.
   const add = useMutation({
-    mutationFn: () => api.post(`/patients/${patientId}/access`, form),
-    onSuccess: () => { setForm({ email: "", role: "viewer" }); setNoAccount(null); done(); },
-    onError: (e) => {
-      // 404 here means "no account with that email" — the one failure that has
-      // a next step rather than a message.
-      if (e?.response?.status === 404) {
-        setNoAccount(form.email);
-        setError(null);
-      } else setError(messageFor(e));
-    },
-  });
-
-  const sendInvite = useMutation({
-    mutationFn: async () =>
-      (await api.post(`/patients/${patientId}/invites`,
-        { email: noAccount, role: form.role })).data,
-    onSuccess: (data) => {
-      setLink(data);
-      setForm({ email: "", role: "viewer" });
-      setNoAccount(null);
-      done();
-    },
+    mutationFn: async () => (await api.post(`/patients/${patientId}/invites`, form)).data,
+    onSuccess: (data) => { setLink(data); setForm({ email: "", role: "viewer" }); done(); },
     onError: (e) => setError(messageFor(e)),
   });
 
+  // An offer of ownership. The caller stays an owner until it is accepted,
+  // and becomes a clinician then.
   const transfer = useMutation({
-    mutationFn: () => api.post(`/patients/${patientId}/transfer`, { email: newOwner }),
-    onSuccess: () => {
-      // The caller is a clinician now, so this screen's owner-only sections
-      // disappear — the patient list is what carries the new role.
-      qc.invalidateQueries({ queryKey: ["patients"] });
+    mutationFn: async () =>
+      (await api.post(`/patients/${patientId}/transfer`, { email: newOwner })).data,
+    onSuccess: (data) => {
+      setLink(data);
       setHandover(false);
       setNewOwner("");
+      done();
     },
     onError: (e) => setError(messageFor(e)),
   });
@@ -328,7 +311,7 @@ function AccessList({ patientId }) {
           className="btn btn--primary"
           disabled={add.isPending || form.email.toLowerCase() === me}
         >
-          {add.isPending ? "Granting…" : "Grant access"}
+          {add.isPending ? "Sending…" : "Send invitation"}
         </button>
 
         {/* Its own row, spanning the width. Inside the email field it made that
@@ -337,39 +320,17 @@ function AccessList({ patientId }) {
         <p className="rec__granthint">
           {form.email && form.email.toLowerCase() === me
             ? "That is you — you already have access to this record."
-            : "If they have no account yet, you will get an invitation link to send them."}
+            : "They get a link by email. Access starts when they accept it, signed in as that address."}
         </p>
       </form>
-
-      {/* Not an error: they simply have not signed up yet, and the way
-          forward is an invitation rather than a retry. */}
-      {noAccount && (
-        <div className="rec__offer">
-          <p>
-            <span className="num">{noAccount}</span> has no account yet. Send an
-            invitation and they will get {ROLES.find((r) => r.value === form.role)?.label.toLowerCase()} access
-            when they accept.
-          </p>
-          <div className="rec__actions">
-            <button
-              className="btn btn--primary"
-              onClick={() => sendInvite.mutate()}
-              disabled={sendInvite.isPending}
-            >
-              {sendInvite.isPending ? "Creating…" : "Create invitation"}
-            </button>
-            <button className="btn btn--quiet" onClick={() => setNoAccount(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Shown once. The API stores only a hash, so this cannot be recovered
           from the list later — which is the point. */}
       {link && (
         <div className="rec__offer rec__offer--link">
-          <h3 className="rec__sub">Invitation for {link.email}</h3>
+          <h3 className="rec__sub">
+            {link.hands_over ? "Ownership offered to" : "Invitation for"} {link.email}
+          </h3>
           {/* The link is shown either way. A send that failed silently, with
               the only copy of the link never displayed, would leave an
               invitation that exists and can never be delivered. */}
@@ -403,7 +364,7 @@ function AccessList({ patientId }) {
               <li key={i.id} className="grant">
                 <span className="grant__who num">{i.email}</span>
                 <span className="grant__role">
-                  {ROLES.find((r) => r.value === i.role)?.label ?? i.role}
+                  {i.hands_over ? "Owner (handover)" : ROLES.find((r) => r.value === i.role)?.label ?? i.role}
                 </span>
                 <span className="grant__can num">
                   expires {new Date(i.expires_at).toLocaleDateString()}
@@ -446,9 +407,9 @@ function AccessList({ patientId }) {
         <div>
           <h3 className="rec__sub">Hand this record over</h3>
           <p className="rec__hint">
-            Makes someone else the owner. You stay on as a clinician, so you
-            keep clinical access without managing it — and can remove yourself
-            entirely afterwards if you want to.
+            Offers ownership to someone else. When they accept, you stay on as
+            a clinician, so you keep clinical access without managing it — and
+            can remove yourself entirely afterwards if you want to.
           </p>
         </div>
         <button className="rec__edit" onClick={() => setHandover(true)}>
@@ -459,7 +420,7 @@ function AccessList({ patientId }) {
       {handover && (
         <Modal
           title="Transfer ownership"
-          description="The new owner can manage access, edit demographics, and remove you. You become a clinician on this record."
+          description="The new owner can manage access, edit demographics, and remove you. You stay the owner until they accept, then become a clinician on this record."
           onClose={() => { setHandover(false); setError(null); }}
           footer={
             <>
@@ -471,7 +432,7 @@ function AccessList({ patientId }) {
                 form="transfer"
                 disabled={transfer.isPending || !newOwner}
               >
-                {transfer.isPending ? "Transferring…" : "Transfer"}
+                {transfer.isPending ? "Sending…" : "Offer ownership"}
               </button>
             </>
           }
@@ -486,7 +447,7 @@ function AccessList({ patientId }) {
                 className="field__input" type="email" required
                 value={newOwner} onChange={(e) => setNewOwner(e.target.value)}
               />
-              <span className="field__hint">They must already have an account.</span>
+              <span className="field__hint">They accept from the link we email, signed in as that address.</span>
             </label>
             {error && <p className="field__error" role="alert">{error}</p>}
           </form>
@@ -595,6 +556,26 @@ export default function Record() {
   const { active } = usePatient();
 
   if (!active) return <p className="muted">Loading record…</p>;
+
+  // Shared with this account and its second factor is overdue: the server
+  // withholds the details and refuses every route under the record, so say
+  // why here instead of rendering a page of "Not set".
+  if (active.locked) {
+    return (
+      <>
+        <header className="screen__head">
+          <div>
+            <p className="eyebrow">Record</p>
+            <h1 className="screen__title">{active.display_name}</h1>
+          </div>
+        </header>
+        <p className="rec__locked">
+          This record is shared with you. Turn on two-factor authentication
+          under <Link to="/app/security">Security</Link> to open it again.
+        </p>
+      </>
+    );
+  }
 
   const isOwner = active.role === "owner";
 

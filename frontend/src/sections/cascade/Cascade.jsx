@@ -42,7 +42,7 @@ export default function Cascade() {
         <header className="cascade__head">
           <p className="eyebrow">How a name resolves</p>
           <h2 className="cascade__title">
-            Five stages, cheapest first.
+            Six stages, cheapest first.
             <span className="cascade__title-em"> The model only sees what is left.</span>
           </h2>
           <p className="cascade__lede">
@@ -104,7 +104,7 @@ export default function Cascade() {
                   <span className="stage__name">{s.name}</span>
                   <span className="stage__kicker">{s.kicker}</span>
                   <span className="stage__mark num">
-                    {s.state === "caught" ? "held" : "passed"}
+                    {{ caught: "held", passed: "passed", unreached: "not reached" }[s.state]}
                   </span>
                 </button>
               </li>

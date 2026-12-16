@@ -51,7 +51,7 @@ you are not.**
         ▼
 ┌──────────────────────────────────────────────────────────────┐
 │ 3  MAP             pipeline/mapping.py → a LOINC code        │
-│    five stages, cheapest first, LLM last                     │
+│    six stages, cheapest first, LLM last                      │
 └──────────────────────────────────────────────────────────────┘
         │
         ▼
@@ -133,18 +133,19 @@ printed the page rather than the day blood was drawn is subtly wrong.
 Each raw name has to become a LOINC code. LOINC is the international standard
 for identifying lab tests; the local table holds **58,252** of them.
 
-Five stages run in order. A row stops at the first one that holds it.
+Six stages run in order. A row stops at the first one that holds it.
 
 | # | Stage | What it does | Confidence | Accepted? |
 |---|---|---|---|---|
 | 0 | **Alias** | Looks up names you have already confirmed | 1.00 | yes, instantly |
-| 1 | **Exact** | Exact match on a code's own primary names | 0.95 | yes |
-| 2 | **Related** | Match on an *associated* name, only if specimen and unit both agree | 0.85 | **no — you confirm** |
-| 3 | **Fuzzy** | Specimen narrows the field, then similarity ranks it | ~0.85 | yes, if it clears the margin |
-| 4 | **Model** | Gemini picks from a numbered list | 0.85 | **no — you confirm** |
+| 1 | **Curated** | A hand-checked list of the names reports print most; the unit decides where one name is two tests | 0.98 | yes |
+| 2 | **Exact** | Exact match on a code's own primary names | 0.95 | yes |
+| 3 | **Related** | Match on an *associated* name, only if specimen and unit both agree | 0.85 | **no — you confirm** |
+| 4 | **Fuzzy** | Specimen narrows the field, then similarity ranks it | ~0.85 | yes, if it clears the margin |
+| 5 | **Model** | Gemini picks from a numbered list | 0.85 | **no — you confirm** |
 | — | *unresolved* | nothing matched | 0 | goes to you with a search box |
 
-### Why stage 2 exists, and why it never decides on its own
+### Why the related stage exists, and why it never decides on its own
 
 LOINC ships a field of "related names". It is tempting to treat a hit there as
 identity. That produced confidently wrong answers:
@@ -161,8 +162,9 @@ no stage can it auto-accept.
 
 ### Why the model cannot invent a code
 
-Stage 4 never asks Gemini to *produce* a LOINC code. It hands over a numbered
-list that stage 3 built from the LOINC table and asks for one index, or `NONE`:
+The model stage never asks Gemini to *produce* a LOINC code. It hands over a
+numbered list the fuzzy stage built from the LOINC table and asks for one index,
+or `NONE`:
 
 ```
 Observed test name: HGB
@@ -274,8 +276,9 @@ says so. Silence is how a missing point becomes an invisible error.
 | Revocation | the token carries `sid`; `deps.current_user` resolves that `Session` **every request** |
 | Idle | 30 min server-side (configurable); the client locks a minute earlier |
 | Second factor | TOTP, RFC 6238, secret encrypted at rest |
-| Cross-app replay | tokens carry `aud=labledger`; a Quiz-App token is rejected here |
-| Ownership | enforced in `repo.py` at the query layer, never per-handler |
+| Sign-up | the address is proven before an account exists; Google links only on request, never by address, and still asks for TOTP |
+| Cross-app replay | tokens carry `aud=labledger`; one minted for another app on the same secret is rejected here |
+| Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — never confirm someone else's id exists |
 | At rest | PDF bytes, extracted text, DOB and sex, TOTP secret — AES-256-GCM |
 | Logs | ids only. Never filenames: `oncology_panel.pdf` is a diagnosis |

@@ -95,6 +95,40 @@ api.interceptors.response.use(
   }
 );
 
+/**
+ * Wait for the API to answer, for as long as a cold start takes.
+ *
+ * The API runs on a free instance that sleeps after fifteen idle minutes and
+ * takes about a minute and a half to start again, far longer than one
+ * request's timeout, so the first sign-in after a quiet spell used to fail.
+ * This asks the health check, briefly and repeatedly, until it answers or
+ * `budgetMs` is spent. `onSlow` fires once if the first answer takes more
+ * than a moment, so a warm API never shows a waking message at all.
+ */
+export async function wakeApi({
+  onSlow, budgetMs = 150_000, pauseMs = 2_000, slowAfterMs = 1_500,
+} = {}) {
+  const deadline = Date.now() + budgetMs;
+  const slow = setTimeout(() => onSlow?.(), slowAfterMs);
+  try {
+    while (Date.now() < deadline) {
+      try {
+        await api.get("/health", { timeout: 10_000 });
+        return true;
+      } catch (error) {
+        // Any answer from the API itself means it is up; a gateway error or a
+        // timeout is the platform saying it is still starting.
+        const code = error?.response?.status;
+        if (code && code < 500) return true;
+        await new Promise((r) => setTimeout(r, pauseMs));
+      }
+    }
+    return false;
+  } finally {
+    clearTimeout(slow);
+  }
+}
+
 /** Human-readable message from a FastAPI error, without leaking internals. */
 export function messageFor(error) {
   const detail = error?.response?.data?.detail;
