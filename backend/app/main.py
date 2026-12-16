@@ -5,8 +5,9 @@ from contextlib import asynccontextmanager
 from arq import create_pool
 from arq.connections import RedisSettings
 from arq.worker import Worker
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -59,6 +60,7 @@ async def lifespan(app: FastAPI):
             queue_name=settings.arq_queue_name,
             max_jobs=2,     # sharing an event loop with request handling
             job_timeout=300,
+            max_tries=1,    # as in WorkerSettings: a failed parse is not retried
             handle_signals=False,
         )
         worker_task = asyncio.create_task(worker.async_run())
@@ -75,6 +77,57 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="LabLedger API", version="0.1.0", lifespan=lifespan)
+
+
+# Room for the multipart boundaries and part headers around one PDF.
+MULTIPART_OVERHEAD = 64 * 1024
+# Every other body is JSON a person typed: a login, a name, a code.
+JSON_BODY_LIMIT = 1024 * 1024
+
+
+class BodyLimit:
+    """Refuse an over-long request body as it arrives, not after it is stored.
+
+    Starlette spools a multipart upload to disk before the route runs, so a
+    size check in the handler only happens once the whole body has been
+    received. This counts bytes as they stream in: a declared length over the
+    limit is refused without reading anything, and an undeclared (chunked) one
+    is cut off at the limit. Multipart uploads get the upload cap, anything
+    else the small JSON one.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        headers = dict(scope["headers"])
+        multipart = headers.get(b"content-type", b"").startswith(b"multipart/form-data")
+        limit = settings.max_upload_bytes + MULTIPART_OVERHEAD if multipart else JSON_BODY_LIMIT
+        refusal = f"Request body exceeds {limit // (1024 * 1024)} MB"
+
+        declared = headers.get(b"content-length", b"")
+        if declared.isdigit() and int(declared) > limit:
+            response = JSONResponse({"detail": refusal}, status_code=413)
+            return await response(scope, receive, send)
+
+        seen = 0
+
+        async def counted():
+            nonlocal seen
+            message = await receive()
+            seen += len(message.get("body", b""))
+            if seen > limit:
+                raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, refusal)
+            return message
+
+        await self.app(scope, counted, send)
+
+
+# Added first, so it sits innermost: its refusals still pass through the
+# security headers and CORS below.
+app.add_middleware(BodyLimit)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

@@ -105,15 +105,19 @@ async def upload(
     # spending the bandwidth, then again below once the real size is known.
     used = await storage_used(user)
     guard_storage(used)
-    data = await file.read()
+    # In chunks, stopping one byte past the cap: `BodyLimit` already bounds the
+    # whole request, and this bounds the file itself without holding more of it.
+    data = bytearray()
+    while chunk := await file.read(1024 * 1024):
+        data += chunk
+        if len(data) > settings.max_upload_bytes:
+            raise HTTPException(
+                status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                f"File exceeds {settings.max_upload_bytes // (1024*1024)} MB",
+            )
 
     if not data:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Empty file")
-    if len(data) > settings.max_upload_bytes:
-        raise HTTPException(
-            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            f"File exceeds {settings.max_upload_bytes // (1024*1024)} MB",
-        )
     # Magic bytes, not the extension or the client-supplied content type: both
     # are attacker-controlled.
     if not data.startswith(PDF_MAGIC):

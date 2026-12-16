@@ -6,6 +6,7 @@ from beanie import PydanticObjectId
 
 from app import throttle
 from app.config import settings
+from app.main import BodyLimit
 from app.models.document import LabDocument
 from app.models.observation import Observation
 from app.security import decrypt_field
@@ -312,3 +313,45 @@ async def test_deleting_a_report_frees_the_space(client, account, monkeypatch):
 
     assert (await client.post(f"/api/documents/{pid}", headers=h,
             files={"file": ("c.pdf", _unique_pdf(), "application/pdf")})).status_code == 202
+
+
+# --- bounding what a request can send -----------------------------------------
+
+async def test_an_oversize_upload_is_refused_as_it_arrives(client, monkeypatch):
+    """The whole upload used to be read into memory before the size check."""
+    h, pid = await account(client)
+    monkeypatch.setattr(settings, "max_upload_bytes", 100_000)
+    r = await client.post(f"/api/documents/{pid}", headers=h,
+                          files={"file": ("big.pdf", b"%PDF-" + b"0" * 300_000, "application/pdf")})
+    assert r.status_code == 413
+    assert await LabDocument.find(LabDocument.patient_id == PydanticObjectId(pid)).count() == 0
+
+
+async def test_a_body_without_a_length_is_cut_off_at_the_limit(client):
+    """Chunked transfer declares no length, so the count is kept as it streams."""
+    async def endless():
+        for _ in range(4):
+            yield b"x" * (512 * 1024)
+
+    r = await client.post("/api/auth/login", content=endless(),
+                          headers={"Content-Type": "application/json"})
+    assert r.status_code == 413
+
+
+async def test_a_declared_oversize_body_is_refused_unread():
+    sent = []
+
+    async def receive():
+        raise AssertionError("the body was read")
+
+    async def send(message):
+        sent.append(message)
+
+    async def app(scope, receive, send):  # pragma: no cover - must not be reached
+        raise AssertionError("the request reached the app")
+
+    scope = {"type": "http", "method": "POST", "path": "/api/auth/login",
+             "headers": [(b"content-type", b"application/json"),
+                         (b"content-length", b"999999999")]}
+    await BodyLimit(app)(scope, receive, send)
+    assert sent[0]["status"] == 413

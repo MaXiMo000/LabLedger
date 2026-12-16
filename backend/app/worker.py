@@ -4,7 +4,9 @@
 
 Upload returns 202 immediately; this does the slow work. Extraction is CPU-bound
 and can take tens of seconds on a large scan, and a crash mid-parse must not lose
-the upload -- so it does not belong in the request path.
+the upload -- so it does not belong in the request path. The parse itself runs
+in a bounded child process (`pipeline/sandbox.py`), and a job is tried once: a
+PDF that exhausted its limits would only exhaust them again.
 """
 
 import logging
@@ -22,11 +24,12 @@ from app.models.loinc import LoincEntry
 from app.models.observation import MappingProvenance, Observation
 from app.models.patient import Patient
 from app.models.user import utcnow
-from app.pipeline.extract import extract
+from app.pipeline.extract import UnreadablePDFError
 from app.pipeline.llm import LLMUnavailableError, adjudicate
 from app.pipeline.mapping import resolve, should_force_review
 from app.pipeline.ranges import age_on, flag_against_range, resolve_range
 from app.pipeline.retention import purge_expired_blobs
+from app.pipeline.sandbox import ExtractionLimitError, extract_isolated
 from app.pipeline.units import parse_value, to_canonical
 from app.security import decrypt_field, decrypt_str, encrypt_field
 
@@ -45,10 +48,13 @@ async def process_document(_ctx: dict, document_id: str) -> str:
     await doc.save()
 
     try:
-        result = extract(decrypt_field(doc.blob_enc))
+        result = await extract_isolated(decrypt_field(doc.blob_enc),
+                                        settings.extract_memory_mb, settings.extract_timeout_s)
     except Exception as exc:  # noqa: BLE001 - any parser failure marks the doc, never kills the worker
         doc.status = "failed"
-        doc.error = f"{type(exc).__name__}: {exc}"[:300]
+        # The sandbox's errors already read as a sentence; anything else is named.
+        known = isinstance(exc, UnreadablePDFError | ExtractionLimitError)
+        doc.error = (str(exc) if known else f"{type(exc).__name__}: {exc}")[:300]
         await doc.save()
         logger.warning("extract failed doc=%s %s", doc.id, type(exc).__name__)
         return "failed"
@@ -246,3 +252,4 @@ class WorkerSettings:
     queue_name = settings.arq_queue_name
     max_jobs = 4
     job_timeout = 300
+    max_tries = 1

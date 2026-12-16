@@ -28,6 +28,7 @@ The controls the design depends on, all covered by the test suite:
 | Sign-up | the address is proven before an account exists; Google links only on request, never by address, and still asks for TOTP |
 | Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — a refusal never confirms a record exists |
+| Parsing | each PDF in a child process with no secrets, capped in memory and time, tried once |
 | At rest | PDF bytes, extracted text, DOB, sex, MRN and TOTP secret are AES-256-GCM |
 | Logs | ids only, never filenames — `oncology_panel.pdf` is itself a diagnosis |
 | Caching | every response carries `Cache-Control: private, no-store` |

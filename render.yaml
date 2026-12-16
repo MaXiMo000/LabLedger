@@ -132,11 +132,11 @@ services:
   # separate worker this project is designed around costs money to run.
   #
   # Instead the API sets RUN_WORKER_IN_API and runs arq inside its own process.
-  # This is a downgrade, stated plainly: extraction is CPU-bound and now shares
-  # an event loop with request handling, a free web service spins down after
-  # 15 minutes idle, and Render may restart it at any time — any of which kills
-  # a job mid-flight, leaving the document in `extracting` until it is
-  # reprocessed. Keeping the service awake needs an external pinger, and that
+  # This is a downgrade, stated plainly: jobs share the API's event loop (the
+  # PDF parse itself runs in a bounded child process, so it no longer blocks
+  # requests), a free web service spins down after 15 minutes idle, and Render
+  # may restart it at any time — any of which kills a job mid-flight, leaving
+  # the document in `extracting` until it is reprocessed. Keeping the service awake needs an external pinger, and that
   # burns Free instance hours (see the note on the API service above).
   #
   # To go back to the real shape, put the `type: worker` service back with

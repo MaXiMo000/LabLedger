@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     tidewatch_metrics_token: SecretStr | None = None
 
     max_upload_bytes: int = 25 * 1024 * 1024
+    # Limits on the child process that parses each PDF (pipeline/sandbox.py).
+    # Real reports peak near 55 MB; the cap leaves room for long ones while
+    # keeping the API and the parser inside a 512 MB instance together.
+    extract_memory_mb: int = 256
+    extract_timeout_s: float = 60
     # Total stored PDF bytes one account may hold. 25 MB a file with no ceiling
     # on the count let a single account fill the database, and on the free
     # Atlas tier a full cluster does not degrade — it *blocks writes for

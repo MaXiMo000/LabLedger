@@ -188,6 +188,7 @@ locum covering a shift. Ownership can be transferred.
 | Guessing | per-IP limits *and* a per-account cooldown on wrong codes |
 | Ownership | one gate, `access.require`: reach, second factor and audit entry together, declared by every patient route |
 | Wrong owner | **404, not 403** — never confirm someone else's record exists |
+| Parsing | each PDF in a child process with no secrets, capped in memory and time, tried once |
 | At rest | PDF bytes, extracted text, DOB, sex, MRN, TOTP secret — AES-256-GCM |
 | Logs | ids only. Never a filename: `oncology_panel.pdf` is a diagnosis |
 | Caching | every response is `private, no-store` — PHI never reaches a disk cache or an intermediary proxy |
@@ -244,6 +245,7 @@ backend/app/
   worker.py        arq job: extract -> map -> finalise
   pipeline/
     extract.py     PDF -> rows
+    sandbox.py     runs extract.py in a child process capped in memory and time
     mapping.py     the mapping cascade
     units.py       hand-audited conversion table
     ranges.py      age- and sex-aware reference intervals
