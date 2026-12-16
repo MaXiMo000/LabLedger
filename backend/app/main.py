@@ -100,6 +100,7 @@ class BodyLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
+        """Pass the request on with a receive that counts what it delivers."""
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         headers = dict(scope["headers"])

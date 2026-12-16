@@ -20,6 +20,7 @@ and on failure one line on stderr with a distinct exit code.
 """
 
 import asyncio
+import contextlib
 import json
 import os
 import resource
@@ -91,10 +92,9 @@ def _decode(data: dict) -> ExtractResult:
 
 def _child(memory_mb: int, cpu_seconds: int) -> None:
     memory = memory_mb * 1024 * 1024
-    try:
+    # macOS refuses this outright; Linux, where production runs, enforces it.
+    with contextlib.suppress(ValueError, OSError):
         resource.setrlimit(resource.RLIMIT_DATA, (memory, memory))
-    except (ValueError, OSError):
-        pass  # macOS refuses it outright; Linux, where this runs in production, enforces it
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
     try:
         result = extract(sys.stdin.buffer.read())
