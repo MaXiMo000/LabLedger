@@ -5,11 +5,13 @@ than no log, because it implies a completeness it does not have. So the main
 test walks the whole clinical API surface and asserts every call left a trace.
 """
 
+import asyncio
 import re
 from pathlib import Path
 
 import pytest
 
+from app.audit import record, verify_chain
 from app.models.audit import AuditEntry
 from app.worker import process_document
 from tests.conftest import signup
@@ -164,3 +166,71 @@ async def test_no_route_can_alter_the_log(client):
     for method in ("post", "put", "patch", "delete"):
         r = await getattr(client, method)("/api/audit", headers=h)
         assert r.status_code in (404, 405)
+
+
+# --- the chain -----------------------------------------------------------------
+
+async def test_the_trail_is_one_unbroken_chain(client):
+    h, pid = await signed_in(client)
+    await client.get(f"/api/patients/{pid}", headers=h)
+    await client.get(f"/api/observations/{pid}/panels", headers=h)
+
+    entries = await AuditEntry.find({"seq": {"$type": "number"}}).sort("+seq").to_list()
+    assert [e.seq for e in entries] == list(range(1, len(entries) + 1))
+    assert await verify_chain() is None
+
+
+async def test_an_altered_entry_breaks_the_chain_where_it_was_changed(client):
+    h, pid = await signed_in(client)
+    for _ in range(3):
+        await client.get(f"/api/patients/{pid}", headers=h)
+    raw = AuditEntry.get_pymongo_collection()
+    await raw.update_one({"seq": 2}, {"$set": {"action": "list"}})
+    assert await verify_chain() == 2
+
+
+async def test_a_removed_entry_breaks_the_chain(client):
+    h, pid = await signed_in(client)
+    for _ in range(3):
+        await client.get(f"/api/patients/{pid}", headers=h)
+    await AuditEntry.get_pymongo_collection().delete_one({"seq": 2})
+    assert await verify_chain() == 3
+
+
+async def test_a_rehashed_forgery_still_fails_without_the_key(client):
+    """Recomputing a plain hash after editing would hide the edit; the chain is
+    keyed, so write access to the database is not enough."""
+    import hashlib
+
+    h, pid = await signed_in(client)
+    await client.get(f"/api/patients/{pid}", headers=h)
+    raw = AuditEntry.get_pymongo_collection()
+    forged = hashlib.sha256(b"edited").hexdigest()
+    await raw.update_one({"seq": 1}, {"$set": {"action": "list", "hash": forged}})
+    assert await verify_chain() == 1
+
+
+async def test_concurrent_writers_form_one_line(client):
+    from app.models.user import User
+
+    await signed_in(client)
+    actor = await User.find_one()
+    await asyncio.gather(*(record("read", "patient", actor=actor) for _ in range(20)))
+    seqs = sorted(e.seq for e in await AuditEntry.find({"seq": {"$type": "number"}}).to_list())
+    assert seqs == list(range(1, len(seqs) + 1))
+    assert await verify_chain() is None
+
+
+async def test_an_access_that_cannot_be_recorded_is_refused(client, monkeypatch):
+    """Fails closed: no audit entry, no data."""
+    from pymongo.errors import ServerSelectionTimeoutError
+
+    h, pid = await signed_in(client)
+
+    async def unreachable(*_a, **_k):
+        raise ServerSelectionTimeoutError("audit store down")
+
+    monkeypatch.setattr(AuditEntry, "insert", unreachable)
+    r = await client.get(f"/api/patients/{pid}", headers=h)
+    assert r.status_code == 503
+    assert "Subject" not in r.text

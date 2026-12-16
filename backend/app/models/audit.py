@@ -4,6 +4,7 @@ from typing import Annotated, ClassVar, Literal
 import pymongo
 from beanie import Document, Indexed, PydanticObjectId
 from pydantic import Field
+from pymongo import IndexModel
 
 from app.models.user import utcnow
 
@@ -32,8 +33,11 @@ class AuditEntry(Document):
     """One recorded touch of clinical data.
 
     Append-only by construction: nothing in the application updates or deletes
-    an entry, and no route exposes either operation. A log that can be edited
-    is evidence of nothing.
+    an entry, and no route exposes either operation. And tamper-evident: each
+    entry carries a keyed hash of itself and of the entry before it
+    (`app/audit.py`), so an entry altered or removed in the database breaks the
+    chain at that point. A log that can be edited unnoticed is evidence of
+    nothing.
 
     Contains identifiers and actions, never content. No test name, no value, no
     filename — the same rule the application logs follow, for the same reason:
@@ -44,7 +48,7 @@ class AuditEntry(Document):
     actor_id: Annotated[PydanticObjectId, Indexed()]
     actor_email: str  # denormalised: the entry must stay readable if the account goes
 
-    # Nullable for now; Step 3 makes every clinical entry carry one.
+    # The record touched. None for account-level events (sign-in, sessions).
     patient_id: PydanticObjectId | None = None
 
     action: AuditAction
@@ -57,9 +61,18 @@ class AuditEntry(Document):
 
     at: datetime = Field(default_factory=utcnow)
 
+    # The chain. `seq` orders the entries and is unique, so two writers cannot
+    # both claim the next place; `hash` covers this entry and `prev_hash`.
+    # Entries written before the chain existed carry none of the three.
+    seq: int | None = None
+    prev_hash: str | None = None
+    hash: str | None = None
+
     class Settings:
         name = "audit"
         indexes: ClassVar = [
+            IndexModel([("seq", pymongo.DESCENDING)], unique=True,
+                       partialFilterExpression={"seq": {"$type": "number"}}),
             [("patient_id", pymongo.ASCENDING), ("at", pymongo.DESCENDING)],
             [("actor_id", pymongo.ASCENDING), ("at", pymongo.DESCENDING)],
             [("resource", pymongo.ASCENDING), ("resource_id", pymongo.ASCENDING)],

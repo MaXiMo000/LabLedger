@@ -33,7 +33,7 @@ The controls the design depends on, all covered by the test suite:
 | Logs | ids only, never filenames — `oncology_panel.pdf` is itself a diagnosis |
 | Caching | every response carries `Cache-Control: private, no-store` |
 | Browser | a same-origin content policy with no inline code and no framing; fonts bundled, nothing third-party |
-| Audit | every read and write of clinical data, append-only, survives account deletion |
+| Audit | every read and write of clinical data, recorded before anything is served; append-only and hash-chained, so an edit shows; a failed write refuses the request |
 
 Two rules shape most of it. **Access and audit live at one choke point**,
 because thirty handlers means twenty-nine correct ones and one that forgot —

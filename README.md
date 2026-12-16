@@ -197,7 +197,7 @@ owner steps down to clinician only once the new one accepts.
 | Logs | ids only. Never a filename: `oncology_panel.pdf` is a diagnosis |
 | Caching | every response is `private, no-store` — PHI never reaches a disk cache or an intermediary proxy |
 | Browser | a same-origin content policy with no inline code and no framing; fonts bundled, nothing third-party |
-| Audit | every read and write of clinical data, append-only, survives account deletion |
+| Audit | every read and write of clinical data, recorded before anything is served; append-only and hash-chained, so an edit shows; a failed write refuses the request |
 
 Two rules shape most of it. **Access and audit both live at one choke point**,
 because thirty handlers means twenty-nine correct ones and one that forgot —
