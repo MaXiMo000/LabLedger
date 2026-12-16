@@ -9,12 +9,12 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 from pymongo.errors import DuplicateKeyError
 
-from app import access, mailer
+from app import access, blobs, mailer
 from app.audit import record
 from app.config import settings
 from app.deps import admin_user, current_user
 from app.models.alias import Alias
-from app.models.document import LabDocument
+from app.models.document import DocumentMeta, LabDocument
 from app.models.invite import Invite
 from app.models.observation import Observation
 from app.models.patient import RANK, Access, Patient
@@ -814,7 +814,11 @@ async def delete_account(body: DeleteMeIn, user: User = Depends(current_user)):
 async def _erase_patient(patient_id) -> None:
     """Destroy a record and everything measured from it."""
     await Observation.find(Observation.patient_id == patient_id).delete()
+    docs = LabDocument.find(LabDocument.patient_id == patient_id).project(DocumentMeta)
+    file_ids = [d.blob_id async for d in docs]
     await LabDocument.find(LabDocument.patient_id == patient_id).delete()
+    for file_id in file_ids:
+        await blobs.delete(file_id)
     await Invite.find(Invite.patient_id == patient_id).delete()
     patient = await Patient.get(patient_id)
     if patient:

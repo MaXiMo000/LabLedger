@@ -1,16 +1,19 @@
+import os
 import uuid
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 from beanie import PydanticObjectId
 
-from app import throttle
+from app import blobs, throttle
 from app.config import settings
 from app.main import BodyLimit
-from app.models.document import LabDocument
+from app.models.document import DocumentMeta, LabDocument
 from app.models.observation import Observation
-from app.security import decrypt_field
-from app.worker import process_document
+from app.models.user import utcnow
+from app.security import decrypt_field, encrypt_field
+from app.worker import STALLED_AFTER, process_document, reap_stalled
 from tests.conftest import signup
 
 pytestmark = pytest.mark.asyncio
@@ -91,12 +94,72 @@ async def test_reupload_is_deduped_by_sha256(client):
     assert await LabDocument.find().count() == 1
 
 
-async def test_pdf_bytes_are_encrypted_at_rest(client):
+def files():
+    return LabDocument.get_pymongo_collection().database
+
+
+async def test_pdf_bytes_are_encrypted_at_rest_outside_the_document(client):
+    """In GridFS, so a 25 MB upload fits, and as ciphertext, as before."""
     h, pid = await account(client)
     doc_id = (await upload(client, h, pid)).json()["id"]
     doc = await LabDocument.get(PydanticObjectId(doc_id))
-    assert not doc.blob_enc.startswith(b"%PDF-")   # ciphertext
-    assert decrypt_field(doc.blob_enc) == PDF      # roundtrips
+    db = files()
+    stored = b"".join([c["data"] async for c in db["pdfs.chunks"].find({"files_id": doc.blob_id})])
+    assert stored and not stored.startswith(b"%PDF-")   # ciphertext
+    assert decrypt_field(stored) == PDF                 # roundtrips
+    # Named for nothing in it: a filename can itself be a diagnosis.
+    assert (await db["pdfs.files"].find_one({"_id": doc.blob_id}))["filename"] == "report"
+    raw = await LabDocument.get_pymongo_collection().find_one({"_id": doc.id})
+    assert "blob_enc" not in raw
+
+
+async def test_an_upload_larger_than_a_mongo_document_is_stored(client):
+    """The advertised 25 MB cap was unreachable while the PDF lived inside its
+    document, which Mongo limits to 16 MB."""
+    h, pid = await account(client)
+    big = b"%PDF-1.4\n" + os.urandom(17 * 1024 * 1024)
+    r = await client.post(f"/api/documents/{pid}", headers=h,
+                          files={"file": ("big.pdf", big, "application/pdf")})
+    assert r.status_code == 202, r.text
+    file = await client.get(f"/api/documents/item/{r.json()['id']}/file", headers=h)
+    assert file.content == big
+
+
+async def test_deleting_a_document_deletes_its_file(client):
+    h, pid = await account(client)
+    doc_id = (await upload(client, h, pid)).json()["id"]
+    assert (await client.delete(f"/api/documents/item/{doc_id}", headers=h)).status_code == 204
+    db = files()
+    assert await db["pdfs.files"].count_documents({}) == 0
+    assert await db["pdfs.chunks"].count_documents({}) == 0
+
+
+async def test_lists_leave_the_transcript_behind(client):
+    """A list never shows the extracted text, so it is not fetched."""
+    h, pid = await account(client)
+    doc_id = (await upload(client, h, pid)).json()["id"]
+    await process_document({}, doc_id)
+    assert (await LabDocument.get(PydanticObjectId(doc_id))).raw_text_enc
+    listed = await LabDocument.find(LabDocument.id == PydanticObjectId(doc_id)).project(DocumentMeta).to_list()
+    assert listed[0].raw_text_enc is None and listed[0].filename
+
+
+async def test_pdfs_stored_inside_documents_are_moved_out(client):
+    """Documents written before GridFS held the files: moved at startup, once,
+    stored as the ciphertext they already were."""
+    h, pid = await account(client)
+    raw = LabDocument.get_pymongo_collection()
+    legacy = {"patient_id": PydanticObjectId(pid), "uploaded_by": PydanticObjectId(),
+              "filename": "old.pdf", "sha256": "x", "size_bytes": len(PDF),
+              "status": "done", "created_at": datetime.now(UTC), "blob_enc": encrypt_field(PDF)}
+    legacy_id = (await raw.insert_one(legacy)).inserted_id
+
+    assert await blobs.move_inline_blobs() == 1
+    assert await blobs.move_inline_blobs() == 0     # nothing left the second time
+    moved = await raw.find_one({"_id": legacy_id})
+    assert "blob_enc" not in moved
+    r = await client.get(f"/api/documents/item/{legacy_id}/file", headers=h)
+    assert r.content == PDF
 
 
 async def test_worker_extracts_rows(client):
@@ -355,3 +418,25 @@ async def test_a_declared_oversize_body_is_refused_unread():
                          (b"content-length", b"999999999")]}
     await BodyLimit(app)(scope, receive, send)
     assert sent[0]["status"] == 413
+
+
+# --- documents abandoned mid-flight -------------------------------------------
+
+async def test_a_document_abandoned_mid_flight_is_failed_with_a_reason(client):
+    """A job killed part-way (a restart, the free tier sleeping) left its
+    document in flight forever, counting against the upload cap."""
+    h, pid = await account(client)
+    stuck = (await upload(client, h, pid)).json()["id"]
+    recent = (await upload(client, h, pid, data=PDF + b"\n% another")).json()["id"]
+    doc = await LabDocument.get(PydanticObjectId(stuck))
+    doc.status, doc.in_flight_since = "extracting", utcnow() - STALLED_AFTER - timedelta(minutes=1)
+    await doc.save()
+
+    assert await reap_stalled({}) == "1 reaped"
+    doc = await LabDocument.get(PydanticObjectId(stuck))
+    assert doc.status == "failed" and "Reprocess" in doc.error
+    assert (await LabDocument.get(PydanticObjectId(recent))).status == "queued"
+
+    # Reprocessing starts its clock again, so it is not reaped straight back.
+    assert (await client.post(f"/api/documents/item/{stuck}/reprocess", headers=h)).status_code == 200
+    assert await reap_stalled({}) == "0 reaped"

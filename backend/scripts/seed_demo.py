@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_sample_reports
 import seed_loinc
 
-from app import access
+from app import access, blobs
 from app.db import close_db, init_db
 from app.models.document import LabDocument
 from app.models.loinc import LoincEntry
@@ -77,7 +77,7 @@ async def main() -> None:
                     doc = LabDocument(
                         patient_id=patient.id, uploaded_by=user.id, filename=pdf.name,
                         sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data),
-                        blob_enc=encrypt_field(data),
+                        blob_id=await blobs.put(data),
                     )
                     await doc.insert()
                     print(f"  {pdf.name}: {await process_document({}, str(doc.id))}")

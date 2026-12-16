@@ -36,17 +36,23 @@ class LabDocument(Document):
     date_source: Literal["collected", "reported", "none"] = "none"
 
     status: DocStatus = "queued"
+    # When the document last entered queued or extracting. A job killed
+    # mid-flight never moves it on, so the worker's reaper fails anything that
+    # has sat in flight for longer than any job can run.
+    in_flight_since: datetime | None = Field(default_factory=utcnow)
     error: str | None = None
     extraction_method: str | None = None  # "tables" | "text" | "ocr"
     row_count: int = 0
 
-    # The PDF itself. Optional because it can be disposed of while everything
-    # extracted from it stays: the blob is very nearly all of a document's
-    # bytes, and the numbers are the clinical value. `blob_purged_at` records
-    # that this happened, so a missing blob is never confused with one that was
-    # never stored — the file endpoint answers 410 rather than 404, because
-    # "held and disposed of" is a different statement from "no such thing".
-    blob_enc: bytes | None = None
+    # The PDF itself, encrypted, in GridFS (`app/blobs.py`): a document is
+    # capped at 16 MB and an upload may be 25. Optional because it can be
+    # disposed of while everything extracted from it stays: the file is very
+    # nearly all of a document's bytes, and the numbers are the clinical value.
+    # `blob_purged_at` records that this happened, so a missing file is never
+    # confused with one that was never stored — the file endpoint answers 410
+    # rather than 404, because "held and disposed of" is a different statement
+    # from "no such thing".
+    blob_id: PydanticObjectId | None = None
     blob_purged_at: datetime | None = None
     raw_text_enc: bytes | None = None
 
@@ -59,3 +65,15 @@ class LabDocument(Document):
             [("patient_id", pymongo.ASCENDING), ("sha256", pymongo.ASCENDING)],
             [("patient_id", pymongo.ASCENDING), ("created_at", pymongo.DESCENDING)],
         ]
+
+
+class DocumentMeta(LabDocument):
+    """A document loaded without its extracted text, for lists and exports.
+
+    The transcript is the one field that grows with the report, and no list
+    shows it, so listing two hundred reports need not fetch two hundred of
+    them. The other fields come along, so this reads like a `LabDocument`.
+    """
+
+    class Settings:
+        projection: ClassVar = {"raw_text_enc": 0}

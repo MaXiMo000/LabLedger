@@ -125,7 +125,7 @@ async def storage_used(user) -> int:
     # files that no longer exist.
     return await LabDocument.find(
         LabDocument.uploaded_by == user.id,
-        {"blob_enc": {"$ne": None}},
+        {"blob_id": {"$ne": None}},
     ).sum(LabDocument.size_bytes) or 0
 
 

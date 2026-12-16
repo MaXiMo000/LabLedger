@@ -149,7 +149,7 @@ a child are both ordinary, so the **subject** of the data is separate from the
 
 ```
 User ──Access(role, expires_at)──► Patient ──► Documents ──► Observations
-                     │                            │
+                     │                            │      └─► the PDF, encrypted, in GridFS
                      │                            └─ DOB, sex, MRN (encrypted)
 User ──► Aliases (per-user: how a lab prints things, not whose body it is)
 User ──► Sessions (one per device; the access token names one)
@@ -242,10 +242,11 @@ backend/app/
   access.py        the gate: reach, the second factor and the audit entry, together
   repo.py          reaching a record by a document or observation id, through the gate
   audit.py         append-only trail, written by the gate rather than by handlers
+  blobs.py         stored PDFs in GridFS (a Mongo document stops at 16 MB)
   ratelimit.py     the one rate limiter, and whose request it is behind a proxy
   throttle.py      per-account cooldown on wrong codes
   security.py      passwords, tokens, field encryption, TOTP, recovery codes
-  worker.py        arq job: extract -> map -> finalise
+  worker.py        arq jobs: extract -> map -> finalise; nightly disposal; stalled-job reaper
   pipeline/
     extract.py     PDF -> rows
     sandbox.py     runs extract.py in a child process capped in memory and time

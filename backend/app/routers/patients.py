@@ -10,7 +10,7 @@ from app import access, mailer
 from app.audit import record
 from app.config import settings
 from app.deps import current_user
-from app.models.document import LabDocument
+from app.models.document import DocumentMeta, LabDocument
 from app.models.invite import Invite
 from app.models.observation import Observation
 from app.models.patient import Access, Patient, Role
@@ -176,7 +176,7 @@ async def export_patient(
     at a time, and inlining megabytes of base64 would make the common case —
     reading what the system holds — unusable.
     """
-    docs = await LabDocument.find(LabDocument.patient_id == patient.id).to_list()
+    docs = await LabDocument.find(LabDocument.patient_id == patient.id).project(DocumentMeta).to_list()
     obs = await (
         Observation.find(Observation.patient_id == patient.id)
         .sort("+collected_at").to_list()

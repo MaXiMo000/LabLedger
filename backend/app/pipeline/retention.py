@@ -25,6 +25,7 @@ different statement from "no such document", and a reader deserves the true one.
 import logging
 from datetime import timedelta
 
+from app import blobs
 from app.config import settings
 from app.models.document import LabDocument
 from app.models.user import utcnow
@@ -43,18 +44,19 @@ async def purge_expired_blobs(days: int | None = None) -> int:
         return 0
 
     cutoff = utcnow() - timedelta(days=days)
-    # `blob_enc != None` rather than checking `blob_purged_at`: the blob being
+    # `blob_id != None` rather than checking `blob_purged_at`: the file being
     # absent is the fact that matters, and a document that never had one should
     # not be counted as disposed of.
     stale = LabDocument.find(
         LabDocument.created_at < cutoff,
-        {"blob_enc": {"$ne": None}},
+        {"blob_id": {"$ne": None}},
     )
     purged = 0
     async for doc in stale:
-        doc.blob_enc = None
+        file_id, doc.blob_id = doc.blob_id, None
         doc.blob_purged_at = utcnow()
         await doc.save()
+        await blobs.delete(file_id)
         purged += 1
 
     if purged:

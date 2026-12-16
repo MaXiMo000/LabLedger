@@ -33,7 +33,8 @@ TEST_DB = "labledger_test"
 REFERENCE_COLLECTIONS = {"loinc"}
 # Everything user-scoped is wiped between tests.
 USER_COLLECTIONS = ["users", "documents", "observations", "aliases", "audit",
-                    "patients", "access", "sessions", "invites", "used_totp"]
+                    "patients", "access", "sessions", "invites", "used_totp",
+                    "pdfs.files", "pdfs.chunks"]
 
 
 _loinc_copied = False

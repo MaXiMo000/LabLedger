@@ -4,15 +4,14 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, status
 from pydantic import BaseModel
 
-from app import access, repo
+from app import access, blobs, repo
 from app.config import settings
 from app.deps import current_user
-from app.models.document import DocStatus, LabDocument
+from app.models.document import DocStatus, DocumentMeta, LabDocument
 from app.models.observation import Observation
 from app.models.patient import Patient
-from app.models.user import User
+from app.models.user import User, utcnow
 from app.ratelimit import limiter
-from app.security import decrypt_field, encrypt_field
 from app.throttle import guard_queue_depth, guard_storage, storage_used
 from app.tidewatch_metrics import track
 
@@ -137,7 +136,7 @@ async def upload(
         filename=(file.filename or "upload.pdf")[:200],
         sha256=digest,
         size_bytes=len(data),
-        blob_enc=encrypt_field(data),
+        blob_id=await blobs.put(data),
     )
     await doc.insert()
 
@@ -162,7 +161,7 @@ async def list_documents(
     """List one patient's reports, newest first."""
     docs = await (
         LabDocument.find(LabDocument.patient_id == patient.id)
-        .sort("-created_at").limit(min(limit, 200)).to_list()
+        .project(DocumentMeta).sort("-created_at").limit(min(limit, 200)).to_list()
     )
     return [DocumentOut.of(d) for d in docs]
 
@@ -182,7 +181,7 @@ async def get_file(document_id: str, user: User = Depends(current_user)):
     # The stored PDF carries far more than the extracted rows; taking a copy of
     # it is the single most sensitive action in the API.
     doc = await repo.get_document(user, document_id, action="download")
-    if doc.blob_enc is None:
+    if doc.blob_id is None:
         # 410, not 404. The document is right here and its results are on the
         # chart; what is gone is the stored page, disposed of on schedule.
         # Answering "not found" would send someone hunting for a bug.
@@ -192,7 +191,7 @@ async def get_file(document_id: str, user: User = Depends(current_user)):
             "retention policy. Its results are unaffected.",
         )
     return Response(
-        content=decrypt_field(doc.blob_enc),
+        content=await blobs.get(doc.blob_id),
         media_type="application/pdf",
         headers={
             # inline+nosniff: the browser renders it, never treats it as script.
@@ -214,7 +213,7 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
     shares a process with the API.
     """
     doc = await repo.get_document(user, document_id, access.CAN_UPLOAD, "reprocess")
-    if doc.blob_enc is None:
+    if doc.blob_id is None:
         # Nothing left to extract from. Re-queueing would mark the document
         # failed a minute later, which looks like a bug rather than a policy.
         raise HTTPException(
@@ -223,7 +222,7 @@ async def reprocess(request: Request, document_id: str, user: User = Depends(cur
             "be processed again. Upload it afresh if you still have it.",
         )
     await guard_queue_depth(user)
-    doc.status, doc.error = "queued", None
+    doc.status, doc.error, doc.in_flight_since = "queued", None, utcnow()
     await doc.save()
     if pool := request.app.state.arq:
         async with track("queue", "queue"):
@@ -237,3 +236,4 @@ async def delete_document(document_id: str, user: User = Depends(current_user)):
     doc = await repo.get_document(user, document_id, access.CAN_UPLOAD, "delete")
     await Observation.find(Observation.document_id == doc.id).delete()
     await doc.delete()
+    await blobs.delete(doc.blob_id)  # last: a failure leaves an orphan file, not a dangling id

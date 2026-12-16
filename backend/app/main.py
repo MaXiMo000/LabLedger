@@ -12,13 +12,14 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.sessions import SessionMiddleware
 
+from app import blobs
 from app.audit import set_request_context
 from app.config import settings
 from app.db import close_db, init_db
 from app.ratelimit import client_ip, limiter
 from app.routers import audit, auth, documents, observations, patients, review
 from app.tidewatch_metrics import TidewatchMetrics
-from app.worker import process_document
+from app.worker import JOB_TIMEOUT, WorkerSettings, process_document
 
 logging.basicConfig(level=settings.log_level.upper())
 logger = logging.getLogger("labledger")
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
     """Open Mongo and the arq queue for the process lifetime."""
     await init_db()
     logger.info("connected to mongo db=%s", settings.mongo_db_name)
+    await blobs.move_inline_blobs()
     # A dead queue must not take the API down: uploads still store the file and
     # can be replayed with POST /api/documents/{id}/reprocess.
     try:
@@ -53,10 +55,13 @@ async def lifespan(app: FastAPI):
         # the service.
         worker = Worker(
             functions=[process_document],
+            # The nightly disposal and the stalled-document reaper, which a
+            # worker without its cron jobs would never run.
+            cron_jobs=WorkerSettings.cron_jobs,
             redis_settings=RedisSettings.from_dsn(settings.redis_url),
             queue_name=settings.arq_queue_name,
             max_jobs=2,     # sharing an event loop with request handling
-            job_timeout=300,
+            job_timeout=JOB_TIMEOUT,
             max_tries=1,    # as in WorkerSettings: a failed parse is not retried
             handle_signals=False,
         )

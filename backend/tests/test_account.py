@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from app.models.document import LabDocument
 from app.models.patient import Access, Patient
 from app.models.session import Session
 from app.models.user import User
@@ -279,6 +280,8 @@ async def test_deleting_an_account_takes_its_records_with_it(client):
 
     assert await User.find_one(User.email == "a@example.com") is None
     assert await Patient.get(pid) is None
+    # The stored PDF goes too, not just the document that pointed at it.
+    assert await LabDocument.get_pymongo_collection().database["pdfs.files"].count_documents({}) == 0
     assert (await login(client)).status_code == 401
 
 

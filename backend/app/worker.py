@@ -10,13 +10,14 @@ PDF that exhausted its limits would only exhaust them again.
 """
 
 import logging
-from datetime import UTC, date
+from datetime import UTC, date, timedelta
 from typing import ClassVar
 
 from arq import cron
 from arq.connections import RedisSettings
 from beanie import PydanticObjectId
 
+from app import blobs
 from app.config import settings
 from app.db import close_db, init_db
 from app.models.document import LabDocument
@@ -31,9 +32,16 @@ from app.pipeline.ranges import age_on, flag_against_range, resolve_range
 from app.pipeline.retention import purge_expired_blobs
 from app.pipeline.sandbox import ExtractionLimitError, extract_isolated
 from app.pipeline.units import parse_value, to_canonical
-from app.security import decrypt_field, decrypt_str, encrypt_field
+from app.security import decrypt_str, encrypt_field
+from app.throttle import IN_FLIGHT
 
 logger = logging.getLogger("labledger.worker")
+
+JOB_TIMEOUT = 300
+# Longer than any job can run, with room for one waiting in the queue behind
+# others. A document in flight for longer than this has been abandoned.
+STALLED_AFTER = timedelta(minutes=30)
+STALLED = "Processing was interrupted before it finished. Use Reprocess to try again."
 
 
 async def process_document(_ctx: dict, document_id: str) -> str:
@@ -44,11 +52,11 @@ async def process_document(_ctx: dict, document_id: str) -> str:
 
     # Log ids only. Never filenames: "oncology_panel.pdf" is a diagnosis.
     logger.info("extract start doc=%s patient=%s", doc.id, doc.patient_id)
-    doc.status = "extracting"
+    doc.status, doc.in_flight_since = "extracting", utcnow()
     await doc.save()
 
     try:
-        result = await extract_isolated(decrypt_field(doc.blob_enc),
+        result = await extract_isolated(await blobs.get(doc.blob_id),
                                         settings.extract_memory_mb, settings.extract_timeout_s)
     except Exception as exc:  # noqa: BLE001 - any parser failure marks the doc, never kills the worker
         doc.status = "failed"
@@ -228,9 +236,32 @@ async def dispose_of_expired(_ctx: dict) -> str:
     return f"{purged} purged"
 
 
+async def reap_stalled(_ctx: dict) -> str:
+    """Fail documents whose processing was abandoned part-way.
+
+    A job killed mid-flight (a restart, the free tier sleeping, a crash) leaves
+    its document queued or extracting forever: it never finishes, the screen
+    shows it working, and it keeps counting against the account's in-flight
+    cap until that blocks new uploads. Anything still in flight after
+    `STALLED_AFTER` cannot still be running, so it is failed with a reason the
+    owner can act on.
+    """
+    cutoff = utcnow() - STALLED_AFTER
+    result = await LabDocument.find(
+        {"status": {"$in": list(IN_FLIGHT)},
+         "$or": [{"in_flight_since": {"$lt": cutoff}},
+                 # Written before the field existed.
+                 {"in_flight_since": None, "created_at": {"$lt": cutoff}}]},
+    ).update({"$set": {"status": "failed", "error": STALLED}})
+    if result.modified_count:
+        logger.warning("reaped %d stalled documents", result.modified_count)
+    return f"{result.modified_count} reaped"
+
+
 async def startup(_ctx: dict) -> None:
-    """Open the database for the worker process."""
+    """Open the database for the worker process, and finish moving old PDFs."""
     await init_db()
+    await blobs.move_inline_blobs()
 
 
 async def shutdown(_ctx: dict) -> None:
@@ -245,11 +276,14 @@ class WorkerSettings:
     # 03:12 rather than on the hour: nothing else here runs on a schedule, but
     # every cron in the world fires at :00 and this one has no reason to join
     # the queue behind them.
-    cron_jobs: ClassVar = [cron(dispose_of_expired, hour=3, minute=12)]
+    cron_jobs: ClassVar = [
+        cron(dispose_of_expired, hour=3, minute=12),
+        cron(reap_stalled, minute=set(range(4, 60, 10))),
+    ]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(settings.redis_url)
     queue_name = settings.arq_queue_name
     max_jobs = 4
-    job_timeout = 300
+    job_timeout = JOB_TIMEOUT
     max_tries = 1
