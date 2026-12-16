@@ -22,9 +22,11 @@ worse than admitting you do not know.
 docker compose up --build
 ```
 
-Then open <http://localhost:8080> and sign in as `demo@example.com` /
-`labledger-demo-only`. The record holds six generated reports from three
-"labs" across three years, read by the same pipeline an upload goes through:
+Then open <http://localhost:8080> and choose **Look around a demo record**: one
+click opens it read-only, as a throwaway visitor that can change nothing. Or
+sign in as `demo@example.com` / `labledger-demo-only` to own it. The record
+holds six generated reports from three "labs" across three years, read by the
+same pipeline an upload goes through:
 ferritin falls from 96 to 18 ng/mL, and the third lab prints it as
 `FERRTN SER` in µg/L, so the names and units reconcile into one line.
 
@@ -231,6 +233,15 @@ cd ../frontend && npm install
 `FIELD_ENCRYPTION_KEY` must be 32 bytes, base64:
 `python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"`
 
+**The demo record on a deployment.** `scripts/seed_demo.py --no-password` loads
+the six synthetic reports under an owner that cannot sign in; *Look around a
+demo record* then opens it read-only for anyone, each visitor on a throwaway
+account that expires after two hours and is deleted by the worker.
+
+**Cold starts.** On a free instance the API sleeps when idle and takes about a
+minute and a half to wake. The app asks `/api/health` until it answers and says
+it is waking meanwhile, instead of letting the first request time out.
+
 ---
 
 ## Layout
@@ -261,8 +272,8 @@ backend/app/
 frontend/src/
   api/client.js    token in a closure, single-flight refresh
   auth/            session state, idle lock
-  screens/         Trends, Reports, Upload, Review, Record, Security, Invite, Privacy
-  components/      Select, Modal, IntervalRail
+  screens/         Trends, Reports, Upload, Review, Record, Security, Invite, Privacy, Demo
+  components/      Select, Modal, IntervalRail, Waiting (the cold-start notice)
   styles/tokens.css   the design system
 ```
 

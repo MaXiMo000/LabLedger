@@ -12,7 +12,7 @@
 
 import { createServer } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, getAccessToken, onSessionEnd, setAccessToken } from "./client.js";
+import { api, getAccessToken, onSessionEnd, setAccessToken, wakeApi } from "./client.js";
 
 /** Start a server that answers from a queue of [status, headers] per path. */
 function serve(handler) {
@@ -164,5 +164,32 @@ describe("the refresh call itself", () => {
 
     await expect(api.post("/auth/refresh", null, { _skipRetry: true })).rejects.toThrow();
     expect(ctx.calls).toHaveLength(1);
+  });
+});
+
+describe("waking a sleeping API", () => {
+  const quick = { pauseMs: 5, slowAfterMs: 0 };
+
+  it("keeps asking through the platform's errors until the API answers", async () => {
+    let tries = 0;
+    ctx = await serve((req, res) => (++tries < 3 ? json(res, 503, {}) : json(res, 200, { status: "ok" })));
+    api.defaults.baseURL = ctx.url;
+    const onSlow = vi.fn();
+
+    expect(await wakeApi({ ...quick, onSlow })).toBe(true);
+    expect(ctx.calls.map((c) => c.url)).toEqual(["/api/health", "/api/health", "/api/health"]);
+    expect(onSlow).toHaveBeenCalledOnce();
+  });
+
+  it("counts any answer from the API itself as awake", async () => {
+    ctx = await serve((req, res) => json(res, 404, { detail: "Not Found" }));
+    api.defaults.baseURL = ctx.url;
+    expect(await wakeApi(quick)).toBe(true);
+  });
+
+  it("gives up when the budget is spent", async () => {
+    ctx = await serve((req, res) => json(res, 502, {}));
+    api.defaults.baseURL = ctx.url;
+    expect(await wakeApi({ ...quick, budgetMs: 60 })).toBe(false);
   });
 });

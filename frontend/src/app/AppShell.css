@@ -67,3 +67,16 @@
   .shell__who { display: none; }
   .shell__main { padding-block: var(--s6) var(--s8); }
 }
+
+/* The demo notice: a ruled band under the bar, the accent's wash behind it. */
+.shell__demo {
+  max-width: none;  /* a band across the page, not prose held to the measure */
+  margin: 0;
+  padding: var(--s2) var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background: var(--accent-wash);
+  color: var(--ink-body);
+  font-size: var(--text-small);
+  text-align: center;
+}
+.shell__demo a { color: var(--accent); }

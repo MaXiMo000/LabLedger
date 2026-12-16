@@ -1,4 +1,5 @@
 import logging
+import secrets
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
@@ -125,6 +126,8 @@ class UserOut(BaseModel):
     # When the prompt becomes a wall. None while there is no deadline.
     mfa_deadline: datetime | None = None
     recovery_codes_left: int = 0
+    # A read-only demo visitor (see `demo`): the client says so on every screen.
+    demo: bool = False
     # So the client can clear the screen at the same moment the server ends the
     # session, rather than leaving a ward monitor showing results until somebody
     # clicks and gets a 401.
@@ -188,13 +191,14 @@ async def to_user_out(user: User) -> UserOut:
         has_password=user.password_hash is not None,
         google_linked=user.google_sub is not None,
         mfa_enabled=user.mfa_enabled,
-        mfa_recommended=reaches_others and not user.mfa_enabled,
+        mfa_recommended=reaches_others and not user.mfa_enabled and user.demo_until is None,
         mfa_deadline=(
             user.mfa_required_since + timedelta(days=settings.mfa_grace_days)
             if user.mfa_required_since and settings.mfa_grace_days and not user.mfa_enabled
             else None
         ),
         recovery_codes_left=len(user.recovery_hashes),
+        demo=user.demo_until is not None,
         idle_timeout_min=settings.session_idle_timeout_min,
     )
 
@@ -1081,6 +1085,37 @@ async def admin_reset_mfa(body: AdminResetIn, admin: User = Depends(admin_user))
     # Actor is the admin, subject is the account. Who cleared whose second
     # factor is the entire value of this record.
     await record("update", "account", str(target.id), actor=admin)
+
+
+# ---------- the demo ----------
+
+# Long enough to look around, short enough that a visitor's account is soon
+# gone (`worker.purge_demo_visitors`).
+DEMO_VISIT = timedelta(hours=2)
+
+
+@router.post("/demo", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/hour")
+async def demo(request: Request, response: Response):
+    """Open the synthetic demo record, read-only, in one click.
+
+    Each visitor gets a throwaway account of their own with a viewer grant
+    that ends with the visit. One shared account would show every visitor the
+    others' devices, addresses and activity on its own Security screen. A
+    visitor can read the demo record and nothing else, and can change nothing
+    anywhere (`deps._keep_to_reading`).
+    """
+    sample = await Patient.find_one(Patient.demo == True)  # noqa: E712 - a Mongo query
+    if sample is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is no demo record on this server.")
+    until = utcnow() + DEMO_VISIT
+    visitor = User(email=f"visitor-{secrets.token_hex(6)}@demo.example", name="Demo visitor",
+                   email_verified_at=utcnow(), demo_until=until)
+    await visitor.insert()
+    await access.grant(visitor.id, sample.id, "viewer", expires_at=until)
+    out = await _issue_session(visitor, response, request)
+    await record("sign_in", "session", actor=visitor)
+    return out
 
 
 # ---------- Google OAuth ----------

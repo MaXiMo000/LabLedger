@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, onSessionEnd, setAccessToken } from "../api/client";
+import { api, onSessionEnd, setAccessToken, wakeApi } from "../api/client";
 import { useIdleSignOut } from "../hooks/useIdleSignOut";
 
 const AuthContext = createContext(null);
@@ -13,10 +13,14 @@ const AuthContext = createContext(null);
  * state, `loading`, which the router must respect. Treating "no token yet" as
  * "signed out" would bounce a returning user to the login screen on every
  * reload.
+ *
+ * Before that it waits for the API to be awake: `waking` while a sleeping
+ * instance starts (shown only if that is slow), and `down` if it never
+ * answers. Every request after that finds the API running.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [status, setStatus] = useState("loading"); // loading | in | out
+  const [status, setStatus] = useState("loading"); // waking | loading | in | out | down
 
   const signOutLocal = useCallback(() => {
     setAccessToken(null);
@@ -32,6 +36,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let alive = true;
     (async () => {
+      const awake = await wakeApi({ onSlow: () => alive && setStatus("waking") });
+      if (!alive) return;
+      if (!awake) {
+        setStatus("down");
+        return;
+      }
+      setStatus("loading");
       try {
         const { data } = await api.post("/auth/refresh", null, { _skipRetry: true });
         setAccessToken(data.access_token);
@@ -79,6 +90,12 @@ export function AuthProvider({ children }) {
     []
   );
 
+  // A fresh read-only visitor on the demo record: no account, no password.
+  const startDemo = useCallback(
+    async () => establish((await api.post("/auth/demo")).data.access_token),
+    [establish]
+  );
+
   const signOut = useCallback(async () => {
     try {
       await api.post("/auth/logout");
@@ -93,8 +110,8 @@ export function AuthProvider({ children }) {
   useIdleSignOut(status === "in" ? user?.idle_timeout_min : 0, signOut);
 
   const value = useMemo(
-    () => ({ user, status, signIn, register, signOut, establish, setUser, refreshUser }),
-    [user, status, signIn, register, signOut, establish, refreshUser]
+    () => ({ user, status, signIn, register, signOut, establish, setUser, refreshUser, startDemo }),
+    [user, status, signIn, register, signOut, establish, refreshUser, startDemo]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

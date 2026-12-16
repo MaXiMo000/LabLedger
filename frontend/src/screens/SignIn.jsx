@@ -52,7 +52,9 @@ export default function SignIn() {
   const [forgot, setForgot] = useState(null);  // null | "asking" | "sent"
   const [sent, setSent] = useState(null);  // the answer to "create an account"
 
-  const { signIn, register, establish } = useAuth();
+  const { signIn, register, establish, status } = useAuth();
+  // Submitting before the server is up would only time out.
+  const waking = status === "waking" || status === "loading";
   const navigate = useNavigate();
   // Where the user was going before they were sent here. An invitation link
   // lands on /signin, and dropping them at /app afterwards would strand them
@@ -187,8 +189,20 @@ export default function SignIn() {
 
               {error && <p className="field__error" role="alert">{error}</p>}
 
-              <button className="btn btn--primary signin__submit" disabled={busy}>
-                {busy ? "Working…" : creating ? "Email me a link" : "Sign in"}
+              {status === "waking" && (
+                <p className="field__hint" role="status">
+                  Waking the server: it sleeps when idle and takes up to a
+                  minute and a half to start. You can fill this in meanwhile.
+                </p>
+              )}
+              {status === "down" && (
+                <p className="field__error" role="alert">
+                  The server did not wake up. Reload the page to try again.
+                </p>
+              )}
+
+              <button className="btn btn--primary signin__submit" disabled={busy || waking}>
+                {busy ? "Working…" : waking ? "Waking the server…" : creating ? "Email me a link" : "Sign in"}
               </button>
             </form>
           )}
@@ -245,6 +259,8 @@ export default function SignIn() {
             </button>
           </p>
           <p className="signin__switch">
+            <Link to="/demo" className="signin__toggle">Look around a demo record</Link>
+            {" · "}
             <Link to="/privacy" className="signin__toggle">What happens to your reports</Link>
           </p>
         </div>

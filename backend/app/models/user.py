@@ -56,6 +56,10 @@ class User(Document):
     reset_token_hash: str | None = None
     reset_expires_at: datetime | None = None
 
+    # Set on a demo visitor: a throwaway account with read-only reach into
+    # the synthetic demo record, ending at this time (`routers/auth.py: demo`).
+    demo_until: datetime | None = None
+
     created_at: datetime = Field(default_factory=utcnow)
     last_login: datetime | None = None
 

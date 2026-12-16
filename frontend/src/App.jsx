@@ -6,6 +6,7 @@ import AppShell from "./app/AppShell.jsx";
 // making it a chunk would mean a network round trip to tell somebody their
 // URL is wrong — on the one path where the network may be why they are here.
 import NotFound from "./screens/NotFound.jsx";
+import Waiting from "./components/Waiting.jsx";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import { PatientProvider } from "./patients/PatientContext.jsx";
 import Hero from "./sections/Hero.jsx";
@@ -26,6 +27,7 @@ const Invite = lazy(() => import("./screens/Invite.jsx"));
 const Aliases = lazy(() => import("./screens/Aliases.jsx"));
 const ResetPassword = lazy(() => import("./screens/ResetPassword.jsx"));
 const Privacy = lazy(() => import("./screens/Privacy.jsx"));
+const Demo = lazy(() => import("./screens/Demo.jsx"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -64,6 +66,7 @@ function RequireAuth({ children }) {
   const { status } = useAuth();
   const location = useLocation();
 
+  if (status === "waking" || status === "down") return <Waiting />;
   if (status === "loading") {
     return <div className="boot" role="status" aria-live="polite">Restoring your session…</div>;
   }
@@ -76,6 +79,7 @@ function RequireAuth({ children }) {
 /** The OAuth callback lands here with only a cookie; the provider does the rest. */
 function AuthCallback() {
   const { status } = useAuth();
+  if (status === "waking" || status === "down") return <Waiting />;
   if (status === "loading") {
     return <div className="boot" role="status">Signing you in…</div>;
   }
@@ -97,6 +101,7 @@ export default function App() {
             <Route path="/reset/:token" element={<ResetPassword />} />
             <Route path="/welcome/:token" element={<ResetPassword welcome />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/demo" element={<Demo />} />
 
             <Route
               path="/app"
