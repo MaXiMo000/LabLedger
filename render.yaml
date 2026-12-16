@@ -153,6 +153,34 @@ services:
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
+    # The API sends its own headers; these cover the app itself. Everything the
+    # page loads comes from this origin (fonts are bundled, /api is rewritten
+    # here), so the policy needs no third party. `frame-ancestors` and
+    # X-Frame-Options stop the app being framed for clickjacking; a <meta> tag
+    # cannot carry either. frontend/nginx.conf serves the same policy for the
+    # local demo, and backend/tests/test_headers.py keeps the two identical.
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
     routes:
       # Order matters. The API rewrite must be matched before the SPA fallback,
       # or every request would be answered with index.html.

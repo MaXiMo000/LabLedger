@@ -118,7 +118,8 @@ async def security_headers(request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
-    # API returns JSON only; the SPA ships its own CSP from the frontend host.
+    # API returns JSON only. The SPA's own policy is set by its host: the
+    # `headers:` block in render.yaml, and frontend/nginx.conf for the demo.
     response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     # Every response here can carry PHI — results, dates of birth, MRNs — and
     # without this they are cacheable by default: by the browser's disk cache,

@@ -191,6 +191,7 @@ locum covering a shift. Ownership can be transferred.
 | At rest | PDF bytes, extracted text, DOB, sex, MRN, TOTP secret — AES-256-GCM |
 | Logs | ids only. Never a filename: `oncology_panel.pdf` is a diagnosis |
 | Caching | every response is `private, no-store` — PHI never reaches a disk cache or an intermediary proxy |
+| Browser | a same-origin content policy with no inline code and no framing; fonts bundled, nothing third-party |
 | Audit | every read and write of clinical data, append-only, survives account deletion |
 
 Two rules shape most of it. **Access and audit both live at one choke point**,

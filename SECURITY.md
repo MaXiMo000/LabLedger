@@ -31,6 +31,7 @@ The controls the design depends on, all covered by the test suite:
 | At rest | PDF bytes, extracted text, DOB, sex, MRN and TOTP secret are AES-256-GCM |
 | Logs | ids only, never filenames — `oncology_panel.pdf` is itself a diagnosis |
 | Caching | every response carries `Cache-Control: private, no-store` |
+| Browser | a same-origin content policy with no inline code and no framing; fonts bundled, nothing third-party |
 | Audit | every read and write of clinical data, append-only, survives account deletion |
 
 Two rules shape most of it. **Access and audit live at one choke point**,
