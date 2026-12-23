@@ -48,13 +48,6 @@
 
 .cascade__stage canvas { display: block; }
 
-.cascade__loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-
 .cascade__caption {
   position: absolute;
   left: var(--s4);

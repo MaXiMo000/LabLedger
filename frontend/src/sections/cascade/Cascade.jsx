@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import useHoverTarget from "../../hooks/useHoverTarget";
 import SceneBoundary from "../../components/SceneBoundary";
 import StillCascade from "./StillCascade";
@@ -6,8 +6,10 @@ import { SAMPLES } from "./samples";
 import { REVIEW, STAGES, pathFor } from "./stages";
 import "./Cascade.css";
 
-// Three.js is ~235 kB gzipped and nothing above the fold needs it, so the
-// scene is a separate chunk that never blocks first paint.
+// Three.js is ~240 kB gzipped and nothing above the fold needs it, so the
+// scene is a separate chunk, fetched only as the section nears the viewport.
+// Until then, and for anyone who never scrolls this far, the still drawing
+// stands in.
 const CascadeScene = lazy(() => import("./CascadeScene"));
 
 // react-three-fiber 9.7 reaches React internals through `its-fine`; that access
@@ -20,6 +22,18 @@ export default function Cascade() {
   const [sampleIdx, setSampleIdx] = useState(0);
   // Deferred release: moving between plates must not flash the detail panel.
   const [activeId, setActiveId] = useHoverTarget();
+  const stage = useRef(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      setNear(true);
+    }, { rootMargin: "150px 0px" });
+    seen.observe(stage.current);
+    return () => seen.disconnect();
+  }, []);
 
   const sample = SAMPLES[sampleIdx];
   const path = useMemo(() => pathFor(sample), [sample]);
@@ -67,12 +81,10 @@ export default function Cascade() {
         </div>
 
         <div className="cascade__body">
-          <div className="cascade__stage">
-            {USE_WEBGL ? (
+          <div className="cascade__stage" ref={stage}>
+            {USE_WEBGL && near ? (
               <SceneBoundary fallback={<StillCascade {...sceneProps} />}>
-                <Suspense
-                  fallback={<div className="cascade__loading eyebrow">Loading scene</div>}
-                >
+                <Suspense fallback={<StillCascade {...sceneProps} />}>
                   <CascadeScene {...sceneProps} />
                 </Suspense>
               </SceneBoundary>
