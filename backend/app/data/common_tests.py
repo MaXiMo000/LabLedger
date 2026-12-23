@@ -44,6 +44,8 @@ TABLE: dict[str, str | dict[str, str]] = {
     # glycemic
     "HEMOGLOBIN A1C": {"percent": "4548-4"}, "A1C": {"percent": "4548-4"},
     "HBA1C": {"percent": "4548-4"},
+    # vitamins
+    "VITAMIN B12": "2132-9", "VIT B12": "2132-9", "VIT B-12": "2132-9",
     # hormones
     "TESTOSTERONE TOTAL MS": "2986-8", "TESTOSTERONE TOTAL": "2986-8",
     "ESTRADIOL": "2243-4", "FSH": "15067-2", "LH": "10501-5",

@@ -33,6 +33,13 @@ def test_normalize_strips_specimen_suffix():
     assert normalize("FERRITIN, SERUM") == "FERRITIN"
     assert normalize("Glucose, Plasma") == "GLUCOSE"
     assert normalize("  TSH  ") == "TSH"
+    assert normalize("FERRTN SER") == "FERRTN"
+
+
+def test_ser_alone_is_serine_not_a_suffix():
+    """Stripped as "serum" it would leave nothing to match, and an amino-acid
+    panel prints serine as just "SER"."""
+    assert normalize("SER") == "SER"
 
 
 def test_normalize_keeps_digits_that_are_part_of_the_name():
@@ -234,6 +241,8 @@ REAL_ROWS = [
     ("Cholesterol/HDL Ratio (Calculated)", None, "9830-1"),
     ("SARS-CoV-2, NAA", None, "94309-2"),
     ("E001-IgE Cat Dander", "kU/L", "6833-8"),
+    ("Vit B-12", "pg/mL", "2132-9"),  # was offered thiamine first
+    ("GLUCOSE SER", "mg/dL", "2345-7"),
 ]
 
 
