@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import Mark from "../components/Mark";
 import { inDemo } from "../demo/mode";
 import PatientSwitcher from "../patients/PatientSwitcher";
 import "./AppShell.css";
@@ -28,6 +29,7 @@ export default function AppShell() {
       <header className="shell__bar">
         <div className="page shell__bar-inner">
           <NavLink to="/app" className="shell__mark">
+            <Mark size={18} />
             LabLedger
           </NavLink>
 

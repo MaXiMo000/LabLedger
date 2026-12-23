@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import OneLine from "./OneLine";
 import "./Hero.css";
 
@@ -16,14 +17,14 @@ import "./Hero.css";
 
 export default function Hero() {
   return (
-    <header className="hero">
+    <section className="hero" aria-labelledby="hero-title">
       <div className="page hero__grid">
         <div className="hero__lede">
           <p className="eyebrow rise" style={{ "--d": "0ms" }}>
             Lab result normalization
           </p>
 
-          <h1 className="hero__title rise" style={{ "--d": "60ms" }}>
+          <h1 className="hero__title rise" id="hero-title" style={{ "--d": "60ms" }}>
             Every lab spells it differently.
             <span className="hero__title-em"> Your chart shouldn&rsquo;t care.</span>
           </h1>
@@ -34,21 +35,22 @@ export default function Hero() {
             line. Anything it isn&rsquo;t certain about, it asks you about.
           </p>
 
+          {/* One first action: the demo opens at once and asks for nothing.
+              Signing up is the second; everything else is a link. */}
           <div className="hero__actions rise" style={{ "--d": "220ms" }}>
-            <a className="btn btn--primary" href="/signin">Add your first report</a>
-            <a className="btn btn--quiet" href="#cascade">
-              See how it resolves
-              <span className="btn__arrow" aria-hidden="true">↓</span>
-            </a>
-            <a className="btn btn--quiet" href="/demo">Look around a demo record</a>
-            <a className="btn btn--quiet" href="/privacy">What happens to your data</a>
+            <Link className="btn btn--primary btn--hero" to="/demo">Open the demo</Link>
+            <Link className="btn btn--quiet btn--hero" to="/signin?create">Add your own reports</Link>
           </div>
+          <p className="hero__note rise" style={{ "--d": "260ms" }}>
+            The demo is six generated reports and opens at once, with no
+            account. <Link to="/privacy">What happens to your own reports</Link>
+          </p>
         </div>
 
         <div className="rise" style={{ "--d": "200ms" }}>
           <OneLine />
         </div>
       </div>
-    </header>
+    </section>
   );
 }

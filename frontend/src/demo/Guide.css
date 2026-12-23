@@ -52,10 +52,9 @@
   font-size: var(--text-small);
   line-height: 1.5;
 }
-.guide__steps p::before {
+.guide__steps li::before {
   content: counter(step, decimal-leading-zero);
-  display: block;
-  margin-bottom: var(--s1);
+  margin-bottom: calc(-1 * var(--s2));
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: var(--text-caption);
@@ -84,7 +83,15 @@
   .guide__steps li:nth-child(n + 3) { border-top: 1px solid var(--rule); }
 }
 
+/* A phone: one column, the number beside each step rather than above it. */
 @media (max-width: 32rem) {
   .guide__steps { grid-template-columns: 1fr; }
   .guide__steps li + li { border-left: 0; border-top: 1px solid var(--rule); }
+  .guide__steps li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: var(--s1) var(--s2);
+    padding-block: var(--s3);
+  }
+  .guide__steps li::before { grid-row: span 2; margin: 0.15em 0 0; }
 }

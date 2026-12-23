@@ -95,6 +95,11 @@
   --dur-3: 380ms;
 }
 
+/* A wide screen uses its width, instead of a column between two margins. */
+@media (min-width: 105rem) {
+  :root { --page-max: 88rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -196,6 +201,7 @@ button { font: inherit; color: inherit; background: none; border: none; padding:
 .eyebrow {
   font-family: var(--font-mono);
   font-size: var(--text-caption);
+  font-weight: 400;  /* also on headings, which would make it bold */
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -396,13 +402,6 @@ button { font: inherit; color: inherit; background: none; border: none; padding:
   background: var(--paper-raised);
 }
 .btn--quiet:hover { border-color: var(--ink-faint); }
-
-.btn__arrow {
-  font-size: 0.75em;
-  color: var(--ink-faint);
-  transition: transform var(--dur-2) var(--ease-out);
-}
-.btn--quiet:hover .btn__arrow { transform: translateY(2px); }
 
 /* ---- flags ------------------------------------------------------------ */
 

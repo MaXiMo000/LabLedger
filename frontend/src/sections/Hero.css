@@ -38,6 +38,16 @@
   gap: var(--s3);
   margin-top: var(--s6);
 }
+.btn--hero { padding: 0.8125rem 1.375rem; font-size: var(--text-body); }
+
+.hero__note {
+  max-width: 42ch;
+  margin-top: var(--s4);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+.hero__note a { color: var(--ink-body); text-decoration: underline; text-underline-offset: 0.2em; }
+.hero__note a:hover { color: var(--accent); }
 
 /* ---- narrow -----------------------------------------------------------
    Not a naive stack: the title measure widens (18ch) so it does not
@@ -45,10 +55,20 @@
    size. */
 
 @media (max-width: 900px) {
-  .hero { padding-block: var(--s7) var(--s8); }
-  .hero__grid { grid-template-columns: 1fr; gap: var(--s7); }
+  .hero { padding-block: var(--s6) var(--s8); }
+  .hero__grid { grid-template-columns: 1fr; gap: var(--s6); }
   .hero__title { max-width: 18ch; }
   .hero__sub { font-size: var(--text-body); }
+}
+
+/* A phone: each action the width of the column, the first on top. */
+@media (max-width: 30rem) {
+  .hero__actions .btn--hero { flex: 1 1 100%; justify-content: center; }
+}
+
+/* A wide screen holds a larger title, rather than wider margins. */
+@media (min-width: 105rem) {
+  .hero__title { font-size: 5rem; }
 }
 
 /* ---- entrance ----------------------------------------------------------

@@ -9,7 +9,9 @@ import NotFound from "./screens/NotFound.jsx";
 import Waiting from "./components/Waiting.jsx";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import { PatientProvider } from "./patients/PatientContext.jsx";
+import Footer from "./sections/Footer.jsx";
 import Hero from "./sections/Hero.jsx";
+import Masthead from "./sections/Masthead.jsx";
 
 // The landing page and the signed-in app are two different products sharing a
 // bundle, and nobody needs both at once. Splitting per route keeps the landing
@@ -45,6 +47,7 @@ function Marketing() {
   return (
     <>
       <a className="sr-only" href="#main">Skip to content</a>
+      <Masthead />
       <main id="main">
         <Hero />
         {/* No fallback: an empty slot is quieter than a spinner for a section
@@ -53,6 +56,7 @@ function Marketing() {
           <Cascade />
         </Suspense>
       </main>
+      <Footer />
     </>
   );
 }

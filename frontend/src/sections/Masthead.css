@@ -1,0 +1,35 @@
+.mast { border-bottom: 1px solid var(--rule); }
+
+.mast__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 3.5rem;
+}
+
+.mast__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.mast__name svg { color: var(--accent); }
+
+.mast__nav { display: flex; align-items: center; gap: var(--s5); }
+
+.mast__link {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  transition: color var(--dur-1) var(--ease);
+}
+.mast__link:hover { color: var(--ink); }
+.mast__link--in { color: var(--ink); font-weight: 500; }
+
+/* Narrow: the anchor link goes; the section is one scroll away anyway. */
+@media (max-width: 30rem) {
+  .mast__nav { gap: var(--s4); }
+  .mast__link--wide { display: none; }
+}

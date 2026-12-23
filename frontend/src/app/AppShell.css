@@ -17,11 +17,15 @@
 }
 
 .shell__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
   font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+.shell__mark svg { color: var(--accent); }
 
 .shell__nav { display: flex; gap: var(--s5); margin-right: auto; }
 
