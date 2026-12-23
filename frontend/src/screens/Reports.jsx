@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ConfirmDialog } from "../components/Modal";
-import { api } from "../api/client";
+import { api, messageFor } from "../api/client";
 import { usePatient } from "../patients/PatientContext";
 import { formatDay } from "../dates";
 import "./Reports.css";
@@ -58,16 +58,31 @@ export default function Reports() {
    * file URL arrives with no credentials and the API answers "Not
    * authenticated" — correctly. Fetching through the client attaches the
    * token, and the blob URL is revoked once the tab has taken it.
+   *
+   * The tab opens at the click and is pointed at the file once it arrives:
+   * opened after the download instead, it counts as a pop-up (Safari blocks
+   * every one), and nothing would happen at all.
    */
   const openPdf = useMutation({
-    mutationFn: async (id) => {
-      const { data } = await api.get(`/documents/item/${id}/file`, { responseType: "blob" });
-      const url = URL.createObjectURL(data);
-      const win = window.open(url, "_blank", "noopener");
-      if (!win) throw new Error("popup-blocked");
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    mutationFn: async ({ id, tab }) => {
+      if (!tab) throw new Error("popup-blocked");
+      try {
+        const { data } = await api.get(`/documents/item/${id}/file`, { responseType: "blob" });
+        const url = URL.createObjectURL(data);
+        tab.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } catch (e) {
+        tab.close();
+        throw e;
+      }
     },
   });
+  const open = (id) => {
+    const tab = window.open("", "_blank");
+    // The new tab cannot reach back into this page.
+    if (tab) tab.opener = null;
+    openPdf.mutate({ id, tab });
+  };
 
   const reprocess = useMutation({
     mutationFn: (id) => api.post(`/documents/item/${id}/reprocess`),
@@ -103,6 +118,14 @@ export default function Reports() {
         <Link className="btn btn--primary" to="/app/upload">Add a report</Link>
       </header>
 
+      {openPdf.isError && (
+        <p className="field__error" role="alert">
+          {openPdf.error.message === "popup-blocked"
+            ? "The browser blocked the new tab. Allow pop-ups for this site, then open the PDF again."
+            : messageFor(openPdf.error)}
+        </p>
+      )}
+
       <ol className="reports">
         {docs.map((d) => (
           <li key={d.id} className={`report report--${d.status}`}>
@@ -130,7 +153,7 @@ export default function Reports() {
             <div className="report__actions">
               <button
                 className="report__link"
-                onClick={() => openPdf.mutate(d.id)}
+                onClick={() => open(d.id)}
                 disabled={openPdf.isPending}
               >
                 {openPdf.isPending ? "Opening…" : "Open PDF"}
