@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api, messageFor } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import Brand from "../components/Brand";
 import IntervalRail from "../components/IntervalRail";
 import lines from "../demo/data/lines.json";
 import "./SignIn.css";
@@ -100,7 +101,7 @@ export default function SignIn() {
     <div className="signin">
       <div className="signin__grid">
         <div className="signin__panel">
-          <Link to="/" className="signin__mark">LabLedger</Link>
+          <Brand className="signin__mark" />
 
           <h1 className="signin__title">
             {creating ? "Create your account" : "Sign in"}

@@ -8,16 +8,6 @@
   min-height: 3.5rem;
 }
 
-.mast__name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  color: var(--ink);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.mast__name svg { color: var(--accent); }
-
 .mast__nav { display: flex; align-items: center; gap: var(--s5); }
 
 .mast__link {

@@ -16,16 +16,7 @@
   height: 3.5rem;
 }
 
-.shell__mark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-.shell__mark svg { color: var(--accent); }
+.shell__mark { font-size: var(--text-small); }
 
 .shell__nav { display: flex; gap: var(--s5); margin-right: auto; }
 
@@ -69,6 +60,11 @@
   .shell__link--on::after { bottom: -0.5rem; }
   .shell__account { margin-left: auto; }
   .shell__who { display: none; }
+  /* The mark alone: the bar has no room for the name beside the record. */
+  .shell__mark .brand__name {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
   .shell__main { padding-block: var(--s6) var(--s8); }
 }
 

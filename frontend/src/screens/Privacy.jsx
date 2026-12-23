@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Brand from "../components/Brand";
 import "./Privacy.css";
 
 /**
@@ -54,7 +54,7 @@ const SECTIONS = [
 export default function Privacy() {
   return (
     <main className="page privacy">
-      <Link to="/" className="privacy__mark">LabLedger</Link>
+      <Brand className="privacy__mark" />
       <p className="eyebrow">Privacy</p>
       <h1 className="privacy__title">What happens to your reports</h1>
       <p className="privacy__lead">

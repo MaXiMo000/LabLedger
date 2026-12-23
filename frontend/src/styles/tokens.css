@@ -34,6 +34,7 @@
   --accent:       #1b3a6b;
   --accent-hover: #16305a;
   --accent-wash:  #eef1f7;
+  --on-accent:    #ffffff;  /* text on an accent fill */
 
   /* ---- clinical flags: printed-ink tones, never neon ------------------ */
   /* Deliberately desaturated so a flag reads as information, not alarm.
@@ -93,6 +94,47 @@
   --dur-1: 120ms;
   --dur-2: 220ms;
   --dur-3: 380ms;
+
+  /* ---- the cascade's plates (CascadeScene reads these) ---------------- */
+  --scene-plate:        #9a9aa1;
+  --scene-plate-active: #5b6675;
+
+  color-scheme: light dark;
+}
+
+/* Night: the same report on dark stock, following the system setting.
+   Every text colour clears 4.5:1 on every surface it sits on (muted ink on
+   the accent wash is the lowest, at 5.7:1). The accent lightens so links
+   read on dark paper, and text on an accent fill turns dark to match. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:        #131416;
+    --paper-sunk:   #0e0f11;
+    --paper-raised: #1b1c20;
+
+    --ink:          #ededee;
+    --ink-body:     #c8c8ce;
+    --ink-muted:    #9d9da7;
+
+    --rule:         #2b2c31;
+    --rule-strong:  #3c3d44;
+
+    --accent:       #90b1e9;
+    --accent-hover: #a9c2ef;
+    --accent-wash:  #1b2536;
+    --on-accent:    #0c1424;
+
+    --flag-high:      #e3917b;
+    --flag-high-wash: #311e19;
+    --flag-low:       #86c3d4;
+    --flag-low-wash:  #162a30;
+
+    --lift-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --lift-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 8px 24px rgb(0 0 0 / 0.4);
+
+    --scene-plate:        #6b6e79;
+    --scene-plate-active: #8a93a3;
+  }
 }
 
 /* A wide screen uses its width, instead of a column between two margins. */
@@ -393,7 +435,7 @@ button { font: inherit; color: inherit; background: none; border: none; padding:
               border-color var(--dur-1) var(--ease);
 }
 
-.btn--primary { background: var(--accent); color: #fff; }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
 .btn--primary:hover { background: var(--accent-hover); }
 
 .btn--quiet {
@@ -417,3 +459,15 @@ button { font: inherit; color: inherit; background: none; border: none; padding:
 }
 .flag--low  { color: var(--flag-low);  background: var(--flag-low-wash); }
 .flag--high { color: var(--flag-high); background: var(--flag-high-wash); }
+
+/* ---- the name, with its mark: every page's way home ------------------ */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.brand svg { color: var(--accent); flex: none; }

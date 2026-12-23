@@ -1,11 +1,6 @@
 .privacy { padding-block: var(--s7) var(--s9); }
 
-.privacy__mark {
-  display: inline-block;
-  margin-bottom: var(--s7);
-  font-weight: 600;
-  color: var(--ink);
-}
+.privacy__mark { margin-bottom: var(--s7); }
 
 .privacy__title { font-size: var(--text-h2); margin-block: var(--s2) var(--s4); }
 .privacy__lead { color: var(--ink-muted); max-width: 44rem; }
