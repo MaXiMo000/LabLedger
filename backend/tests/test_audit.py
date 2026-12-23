@@ -7,6 +7,7 @@ test walks the whole clinical API surface and asserts every call left a trace.
 
 import asyncio
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import get_args
 
@@ -168,7 +169,9 @@ async def test_trail_is_newest_first(client):
     await with_document(client, h, pid)
     await client.get(f"/api/documents/{pid}", headers=h)
     rows = (await client.get("/api/audit", headers=h)).json()
-    times = [r["at"] for r in rows]
+    # As times, not text: a time on a whole second is sent as "...:40Z" and
+    # one just after as "...:40.009000Z", and as text "Z" sorts after ".".
+    times = [datetime.fromisoformat(r["at"]) for r in rows]
     assert times == sorted(times, reverse=True)
 
 
