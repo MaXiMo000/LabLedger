@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import { inDemo } from "../demo/mode";
+import Guide from "../demo/Guide";
 import { usePatient } from "../patients/PatientContext";
 import IntervalRail from "../components/IntervalRail";
 import PanelTrends from "./PanelTrends";
@@ -288,6 +290,16 @@ export default function Trends() {
   const [river, setRiver] = useState(false);
   const { activeId, patients, loading } = usePatient();
 
+  // Opens one test's trend and brings it into view.
+  const openTest = (code) => {
+    setOpenCode(code);
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() =>
+      document.getElementById(`test-${code}`)?.scrollIntoView({
+        behavior: smooth ? "smooth" : "auto", block: "start",
+      }));
+  };
+
   const { data: panels, isPending, error } = useQuery({
     queryKey: ["panels", activeId],
     queryFn: async () => (await api.get(`/observations/${activeId}/panels`)).data,
@@ -297,6 +309,14 @@ export default function Trends() {
   const { data: derived } = useQuery({
     queryKey: ["derived", activeId],
     queryFn: async () => (await api.get(`/observations/${activeId}/derived`)).data,
+    enabled: Boolean(activeId),
+  });
+
+  // The whole review queue, including rows no test's tally holds. Under the
+  // "review" key, so whatever refreshes the queue refreshes this too.
+  const { data: pending } = useQuery({
+    queryKey: ["review", activeId, "count"],
+    queryFn: async () => (await api.get(`/review/${activeId}/count`)).data.pending,
     enabled: Boolean(activeId),
   });
 
@@ -330,7 +350,6 @@ export default function Trends() {
 
   const flagged = panels.filter(isFlagged).length;
   const critical = panels.filter((p) => p.latest_critical).length;
-  const pending = panels.reduce((n, p) => n + p.pending_review, 0);
   const groups = groupByPanel(panels);
 
   return (
@@ -351,10 +370,20 @@ export default function Trends() {
           </div>
           <div>
             <dt>Awaiting you</dt>
-            <dd className="num">{pending}</dd>
+            <dd className="num">{pending ?? "—"}</dd>
           </div>
         </dl>
       </header>
+
+      {inDemo() && (
+        <Guide
+          patientId={activeId}
+          tests={panels.length}
+          waiting={pending}
+          onOpenTest={openTest}
+          onInspect={setInspecting}
+        />
+      )}
 
       <div className="river__toggle">
         <button
@@ -403,7 +432,11 @@ export default function Trends() {
             {g.rows.map((p) => {
               const open = openCode === p.loinc_code;
               return (
-                <li key={p.loinc_code} className={`panel ${open ? "panel--open" : ""}`}>
+                <li
+                  key={p.loinc_code}
+                  id={`test-${p.loinc_code}`}
+                  className={`panel ${open ? "panel--open" : ""}`}
+                >
                   <button
                     className="panel__row"
                     aria-expanded={open}

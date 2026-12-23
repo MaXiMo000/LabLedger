@@ -23,9 +23,8 @@ from app.db import close_db, init_db
 from app.models.document import LabDocument
 from app.models.loinc import LoincEntry
 from app.models.observation import MappingProvenance, Observation
-from app.models.patient import Access, Patient
-from app.models.session import Session
-from app.models.user import User, utcnow
+from app.models.patient import Patient
+from app.models.user import utcnow
 from app.pipeline.extract import UnreadablePDFError
 from app.pipeline.llm import LLMUnavailableError, adjudicate
 from app.pipeline.mapping import resolve, should_force_review
@@ -259,20 +258,6 @@ async def reap_stalled(_ctx: dict) -> str:
     return f"{result.modified_count} reaped"
 
 
-async def purge_demo_visitors(_ctx: dict) -> str:
-    """Delete demo visitor accounts whose visit has ended, with their grants.
-
-    Their audit entries stay: the trail is append-only, and the actor's
-    address is copied onto each entry precisely so it outlives the account.
-    """
-    ended = [u.id for u in await User.find({"demo_until": {"$lt": utcnow()}}).to_list()]
-    if ended:
-        await Session.find({"user_id": {"$in": ended}}).delete()
-        await Access.find({"user_id": {"$in": ended}}).delete()
-        await User.find({"_id": {"$in": ended}}).delete()
-    return f"{len(ended)} visitors removed"
-
-
 async def startup(_ctx: dict) -> None:
     """Open the database for the worker process, and finish moving old PDFs."""
     await init_db()
@@ -294,7 +279,6 @@ class WorkerSettings:
     cron_jobs: ClassVar = [
         cron(dispose_of_expired, hour=3, minute=12),
         cron(reap_stalled, minute=set(range(4, 60, 10))),
-        cron(purge_demo_visitors, minute=34),
     ]
     on_startup = startup
     on_shutdown = shutdown

@@ -9,7 +9,8 @@
 
 .panels { list-style: none; margin: 0; padding: 0; }
 
-.panel { border-bottom: 1px solid var(--rule); }
+/* Clear of the sticky bar when brought into view. */
+.panel { border-bottom: 1px solid var(--rule); scroll-margin-top: var(--s9); }
 
 .panel__row {
   display: grid;

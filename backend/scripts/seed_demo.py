@@ -1,18 +1,16 @@
-"""Fill a database with the demo record: six synthetic reports for nobody.
+"""Fill a local database with a sample account: six synthetic reports for nobody.
 
-    python scripts/seed_demo.py                # the compose demo, with a sign-in
-    python scripts/seed_demo.py --no-password  # a deployment: visitors only
+    python scripts/seed_demo.py                # the account, with a sign-in
     python scripts/seed_demo.py --make-keys    # print fresh JWT and field keys
 
 Used by `docker compose up`. The reports come from make_sample_reports.py and
-go through the same `process_document` an upload does, so what the demo shows
-is what the pipeline produced -- nothing is inserted pre-mapped. The record is
-marked as the demo, which is what "Try the demo" opens, read-only, for anyone.
+go through the same `process_document` an upload does, so what the account
+shows is what the pipeline produced -- nothing is inserted pre-mapped.
+`export_demo.py` builds the public demo the same way.
 
-Safe to run again: it does nothing once the demo account exists. The password
-is a default for a database that only ever holds generated data; set
-DEMO_PASSWORD to use another. On a real deployment pass --no-password: the
-record's owner then has no way to sign in, so nobody can change it.
+Safe to run again: it does nothing once the account exists. The password is a
+default for a database that only ever holds generated data; set DEMO_PASSWORD
+to use another.
 """
 
 import asyncio
@@ -47,7 +45,38 @@ from app.worker import process_document
 
 EMAIL = "demo@example.com"
 PASSWORD = os.environ.get("DEMO_PASSWORD", "labledger-demo-only")
-NO_PASSWORD = "--no-password" in sys.argv
+
+
+async def create_record(password: str) -> User:
+    """Create the sample account and its record, and process its six reports.
+
+    Returns the account, which owns the record.
+    """
+    # Confirmed by fiat: example.com is reserved, so no mail could reach it.
+    user = User(email=EMAIL, name="Demo", email_verified_at=utcnow(),
+                password_hash=hash_password(password))
+    await user.insert()
+    patient = Patient(
+        display_name="Sample Patient",
+        dob_enc=encrypt_field(make_sample_reports.DOB.isoformat()),
+        sex_at_birth_enc=encrypt_field("M"),
+        created_by=user.id,
+    )
+    await patient.insert()
+    await access.grant(user.id, patient.id, "owner", granted_by=user.id)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        make_sample_reports.main(Path(tmp))
+        for pdf in sorted(Path(tmp).glob("*.pdf")):
+            data = pdf.read_bytes()
+            doc = LabDocument(
+                patient_id=patient.id, uploaded_by=user.id, filename=pdf.name,
+                sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data),
+                blob_id=await blobs.put(data),
+            )
+            await doc.insert()
+            print(f"  {pdf.name}: {await process_document({}, str(doc.id))}")
+    return user
 
 
 async def main() -> None:
@@ -61,37 +90,10 @@ async def main() -> None:
         if await User.find_one(User.email == EMAIL):
             print("demo account already present")
         else:
-            # Confirmed by fiat: example.com is reserved, so no mail could reach it.
-            user = User(email=EMAIL, name="Demo", email_verified_at=utcnow(),
-                        password_hash=None if NO_PASSWORD else hash_password(PASSWORD))
-            await user.insert()
-            patient = Patient(
-                display_name="Sample Patient",
-                dob_enc=encrypt_field(make_sample_reports.DOB.isoformat()),
-                sex_at_birth_enc=encrypt_field("M"),
-                created_by=user.id,
-                demo=True,
-            )
-            await patient.insert()
-            await access.grant(user.id, patient.id, "owner", granted_by=user.id)
-
-            with tempfile.TemporaryDirectory() as tmp:
-                make_sample_reports.main(Path(tmp))
-                for pdf in sorted(Path(tmp).glob("*.pdf")):
-                    data = pdf.read_bytes()
-                    doc = LabDocument(
-                        patient_id=patient.id, uploaded_by=user.id, filename=pdf.name,
-                        sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data),
-                        blob_id=await blobs.put(data),
-                    )
-                    await doc.insert()
-                    print(f"  {pdf.name}: {await process_document({}, str(doc.id))}")
+            await create_record(PASSWORD)
     finally:
         await close_db()
-    if NO_PASSWORD:
-        print("\nThe demo record is ready: 'Look around a demo record' opens it.")
-    else:
-        print(f"\nSign in at http://localhost:8080 as {EMAIL} / {PASSWORD}")
+    print(f"\nSign in at http://localhost:8080 as {EMAIL} / {PASSWORD}")
 
 
 if __name__ == "__main__":

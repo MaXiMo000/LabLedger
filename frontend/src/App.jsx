@@ -67,7 +67,7 @@ function RequireAuth({ children }) {
   const location = useLocation();
 
   if (status === "waking" || status === "down") return <Waiting />;
-  if (status === "loading") {
+  if (status === "loading" || status === "idle") {
     return <div className="boot" role="status" aria-live="polite">Restoring your session…</div>;
   }
   if (status === "out") {
@@ -80,7 +80,7 @@ function RequireAuth({ children }) {
 function AuthCallback() {
   const { status } = useAuth();
   if (status === "waking" || status === "down") return <Waiting />;
-  if (status === "loading") {
+  if (status === "loading" || status === "idle") {
     return <div className="boot" role="status">Signing you in…</div>;
   }
   return <Navigate to={status === "in" ? "/app" : "/signin"} replace />;

@@ -44,7 +44,7 @@ export default function SignIn() {
   // Google has signed this person in and the account has a second factor on:
   // the callback holds the sign-in open for the code and nothing else.
   const googleCode = params.get("step") === "code";
-  const [mode, setMode] = useState("in"); // in | up
+  const [mode, setMode] = useState(params.has("create") ? "up" : "in"); // in | up
   const [form, setForm] = useState({ email: "", name: "", password: "", code: "" });
   const [error, setError] = useState(GOOGLE_ERRORS[params.get("error")] ?? null);
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ export default function SignIn() {
 
   const { signIn, register, establish, status } = useAuth();
   // Submitting before the server is up would only time out.
-  const waking = status === "waking" || status === "loading";
+  const waking = status === "waking" || status === "loading" || status === "idle";
   const navigate = useNavigate();
   // Where the user was going before they were sent here. An invitation link
   // lands on /signin, and dropping them at /app afterwards would strand them

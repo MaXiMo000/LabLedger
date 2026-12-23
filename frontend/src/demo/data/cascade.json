@@ -1,0 +1,42 @@
+[
+ {
+  "printed": "FERRITIN, SERUM",
+  "specimen": "Serum",
+  "unit": "ng/mL",
+  "stage": "exact",
+  "code": "2276-4",
+  "display": "Ferritin [Mass/volume] in Serum or Plasma",
+  "confidence": 0.95,
+  "review": false
+ },
+ {
+  "printed": "HGB",
+  "specimen": "Whole blood",
+  "unit": "g/dL",
+  "stage": "curated",
+  "code": "718-7",
+  "display": "Hemoglobin [Mass/volume] in Blood",
+  "confidence": 0.98,
+  "review": false
+ },
+ {
+  "printed": "TSH",
+  "specimen": "Serum",
+  "unit": "uIU/mL",
+  "stage": "related_corroborated",
+  "code": "3016-3",
+  "display": "Thyrotropin [Units/volume] in Serum or Plasma",
+  "confidence": 0.85,
+  "review": true
+ },
+ {
+  "printed": "TBILI",
+  "specimen": "Serum",
+  "unit": "mg/dL",
+  "stage": "unmapped",
+  "code": null,
+  "display": null,
+  "confidence": 0.0,
+  "review": true
+ }
+]

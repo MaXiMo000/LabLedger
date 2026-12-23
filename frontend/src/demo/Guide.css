@@ -1,0 +1,90 @@
+/* The demo's first minute: four steps in a ruled strip, like a report's
+   summary block, each ending in the one action that shows it. */
+.guide {
+  margin-bottom: var(--s6);
+  border: 1px solid var(--rule-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.guide__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--s3) var(--s4) 0;
+}
+.guide__head .eyebrow { margin: 0; }
+
+.guide__close {
+  padding: var(--s1) 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.guide__close:hover { color: var(--ink); }
+
+.guide__steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.guide__steps li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4) var(--s4);
+  counter-increment: step;
+}
+.guide__steps li + li { border-left: 1px solid var(--rule); }
+
+.guide__steps p {
+  margin: 0;
+  color: var(--ink-body);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.guide__steps p::before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--s1);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+}
+.guide__steps b { color: var(--ink); font-weight: 600; }
+
+.guide__go {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.guide__go::after { content: " →"; }
+.guide__go:hover { text-decoration: underline; }
+
+@media (max-width: 60rem) {
+  .guide__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide__steps li:nth-child(3) { border-left: 0; }
+  .guide__steps li:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+}
+
+@media (max-width: 32rem) {
+  .guide__steps { grid-template-columns: 1fr; }
+  .guide__steps li + li { border-left: 0; border-top: 1px solid var(--rule); }
+}
