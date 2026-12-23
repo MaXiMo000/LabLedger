@@ -7,7 +7,7 @@
   "high": 99.0,
   "readings": [
    {
-    "observation_id": "000000000000000000000019",
+    "observation_id": "000000000000000000000036",
     "lab": "Quest Diagnostics",
     "collected_at": "2023-02-14T00:00:00Z",
     "printed_name": "GLUCOSE",
@@ -21,7 +21,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "00000000000000000000002b",
+    "observation_id": "000000000000000000000037",
     "lab": "LabCorp",
     "collected_at": "2023-09-06T00:00:00Z",
     "printed_name": "GLUCOSE",
@@ -35,7 +35,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "00000000000000000000003d",
+    "observation_id": "000000000000000000000038",
     "lab": "Sutter Health",
     "collected_at": "2024-03-14T00:00:00Z",
     "printed_name": "GLUCOSE",
@@ -49,7 +49,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "00000000000000000000004e",
+    "observation_id": "000000000000000000000039",
     "lab": "Quest Diagnostics",
     "collected_at": "2024-10-22T00:00:00Z",
     "printed_name": "GLUCOSE",
@@ -63,7 +63,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "000000000000000000000060",
+    "observation_id": "00000000000000000000003a",
     "lab": "LabCorp",
     "collected_at": "2025-04-08T00:00:00Z",
     "printed_name": "GLUCOSE",
@@ -77,7 +77,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "000000000000000000000072",
+    "observation_id": "00000000000000000000003b",
     "lab": "Sutter Health",
     "collected_at": "2026-01-19T00:00:00Z",
     "printed_name": "GLUCOSE",
@@ -100,7 +100,7 @@
   "high": 1.27,
   "readings": [
    {
-    "observation_id": "00000000000000000000001a",
+    "observation_id": "000000000000000000000030",
     "lab": "Quest Diagnostics",
     "collected_at": "2023-02-14T00:00:00Z",
     "printed_name": "CREATININE",
@@ -114,7 +114,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "00000000000000000000002c",
+    "observation_id": "000000000000000000000031",
     "lab": "LabCorp",
     "collected_at": "2023-09-06T00:00:00Z",
     "printed_name": "CREATININE",
@@ -128,7 +128,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "00000000000000000000003e",
+    "observation_id": "000000000000000000000032",
     "lab": "Sutter Health",
     "collected_at": "2024-03-14T00:00:00Z",
     "printed_name": "CREATININE",
@@ -142,7 +142,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "00000000000000000000004f",
+    "observation_id": "000000000000000000000033",
     "lab": "Quest Diagnostics",
     "collected_at": "2024-10-22T00:00:00Z",
     "printed_name": "CREATININE",
@@ -156,7 +156,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "000000000000000000000061",
+    "observation_id": "000000000000000000000034",
     "lab": "LabCorp",
     "collected_at": "2025-04-08T00:00:00Z",
     "printed_name": "CREATININE",
@@ -170,7 +170,7 @@
     "confidence": 0.98
    },
    {
-    "observation_id": "000000000000000000000073",
+    "observation_id": "000000000000000000000035",
     "lab": "Sutter Health",
     "collected_at": "2026-01-19T00:00:00Z",
     "printed_name": "CREATININE",
@@ -193,7 +193,7 @@
   "high": 336.0,
   "readings": [
    {
-    "observation_id": "000000000000000000000018",
+    "observation_id": "000000000000000000000074",
     "lab": "Quest Diagnostics",
     "collected_at": "2023-02-14T00:00:00Z",
     "printed_name": "FERRITIN, SERUM",
@@ -232,7 +232,7 @@
     ]
    },
    {
-    "observation_id": "00000000000000000000004d",
+    "observation_id": "000000000000000000000075",
     "lab": "Quest Diagnostics",
     "collected_at": "2024-10-22T00:00:00Z",
     "printed_name": "FERRITIN, SERUM",

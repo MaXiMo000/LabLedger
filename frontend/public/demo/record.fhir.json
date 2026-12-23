@@ -1,0 +1,7116 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "000000000000000000000001",
+    "name": [
+     {
+      "text": "Sample Patient"
+     }
+    ],
+    "birthDate": "1984-06-02",
+    "gender": "male"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000002",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000074",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "FERRITIN, SERUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2276-4",
+       "display": "Ferritin [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 96.0,
+     "unit": "ng/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 24.0,
+       "unit": "ng/mL"
+      },
+      "high": {
+       "value": 336.0,
+       "unit": "ng/mL"
+      },
+      "text": "24-336"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000003",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000036",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2345-7",
+       "display": "Glucose [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 88.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 65.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "65-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000004",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000030",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CREATININE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 0.95,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.76,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 1.27,
+       "unit": "mg/dL"
+      },
+      "text": "0.76-1.27"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000005",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000070",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "SODIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2951-2",
+       "display": "Sodium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 140.0,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 134.0,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 144.0,
+       "unit": "mmol/L"
+      },
+      "text": "134-144"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000006",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000006c",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "POTASSIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2823-3",
+       "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 4.2,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.5,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.2,
+       "unit": "mmol/L"
+      },
+      "text": "3.5-5.2"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000007",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000015",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TSH"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 1.88,
+     "unit": "uIU/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.45,
+       "unit": "uIU/mL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "uIU/mL"
+      },
+      "text": "0.45-4.50"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000008",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000002a",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "VITAMIN B12",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2132-9",
+       "display": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 610.0,
+     "unit": "pg/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 232.0,
+       "unit": "pg/mL"
+      },
+      "high": {
+       "value": 1245.0,
+       "unit": "pg/mL"
+      },
+      "text": "232-1245"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000009",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000042",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN A1C",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.1,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.8,
+       "unit": "%"
+      },
+      "high": {
+       "value": 5.6,
+       "unit": "%"
+      },
+      "text": "4.8-5.6"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000000a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000018",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CHOLESTEROL, TOTAL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 176.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 100.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 199.0,
+       "unit": "mg/dL"
+      },
+      "text": "100-199"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000000b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000001e",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HDL CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2085-9",
+       "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 62.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 39.0,
+       "unit": "mg/dL"
+      },
+      "text": ">39"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000000c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000024",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "LDL-CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "13457-7",
+       "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 92.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000000d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000060",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TRIGLYCERIDES",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2571-8",
+       "display": "Triglyceride [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 101.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 149.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-149"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000000e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000048",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 15.2,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 13.0,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 17.7,
+       "unit": "g/dL"
+      },
+      "text": "13.0-17.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000000f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000003c",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMATOCRIT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4544-3",
+       "display": "Hematocrit [Volume Fraction] of Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 45.1,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 37.5,
+       "unit": "%"
+      },
+      "high": {
+       "value": 51.0,
+       "unit": "%"
+      },
+      "text": "37.5-51.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000010",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000054",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "MCHC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "786-4",
+       "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 34.1,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 31.5,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 35.7,
+       "unit": "g/dL"
+      },
+      "text": "31.5-35.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000011",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000004e",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "WBC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6690-2",
+       "display": "Leukocytes [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.1,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.4,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 10.8,
+       "unit": "x10E3/uL"
+      },
+      "text": "3.4-10.8"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000012",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000005a",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PLATELETS",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "777-3",
+       "display": "Platelets [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 251.0,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 150.0,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 450.0,
+       "unit": "x10E3/uL"
+      },
+      "text": "150-450"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000013",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000066",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PH",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5803-2",
+       "display": "pH of Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.0
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 5.0
+      },
+      "high": {
+       "value": 8.0
+      },
+      "text": "5.0-8.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000014",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000007c",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PROTEIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2887-8",
+       "display": "Protein [Presence] in Urine"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000015",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000076",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5792-7",
+       "display": "Glucose [Mass/volume] in Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-02-14T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000016",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000013",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Ferritin (S)"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 74.0,
+     "unit": "ng/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 24.0,
+       "unit": "ng/mL"
+      },
+      "high": {
+       "value": 336.0,
+       "unit": "ng/mL"
+      },
+      "text": "24-336"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000017",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000037",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2345-7",
+       "display": "Glucose [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 91.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 65.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "65-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000018",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000031",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CREATININE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 0.98,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.76,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 1.27,
+       "unit": "mg/dL"
+      },
+      "text": "0.76-1.27"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000019",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000071",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "SODIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2951-2",
+       "display": "Sodium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 139.0,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 134.0,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 144.0,
+       "unit": "mmol/L"
+      },
+      "text": "134-144"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000001a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000006d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "POTASSIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2823-3",
+       "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 4.4,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.5,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.2,
+       "unit": "mmol/L"
+      },
+      "text": "3.5-5.2"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000001b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000014",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TSH"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 2.01,
+     "unit": "uIU/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.45,
+       "unit": "uIU/mL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "uIU/mL"
+      },
+      "text": "0.45-4.50"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000001c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000002b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Vit B-12",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2132-9",
+       "display": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 540.0,
+     "unit": "pg/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 232.0,
+       "unit": "pg/mL"
+      },
+      "high": {
+       "value": 1245.0,
+       "unit": "pg/mL"
+      },
+      "text": "232-1245"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000001d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000043",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN A1C",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.2,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.8,
+       "unit": "%"
+      },
+      "high": {
+       "value": 5.6,
+       "unit": "%"
+      },
+      "text": "4.8-5.6"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000001e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000019",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Cholesterol, Total",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 181.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 100.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 199.0,
+       "unit": "mg/dL"
+      },
+      "text": "100-199"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000001f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000001f",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HDL CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2085-9",
+       "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 60.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 39.0,
+       "unit": "mg/dL"
+      },
+      "text": ">39"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000020",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000025",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "LDL-CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "13457-7",
+       "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 97.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000021",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000061",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TRIGLYCERIDES",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2571-8",
+       "display": "Triglyceride [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 108.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 149.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-149"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000022",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000049",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HGB",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 15.0,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 13.0,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 17.7,
+       "unit": "g/dL"
+      },
+      "text": "13.0-17.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000023",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000003d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HCT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4544-3",
+       "display": "Hematocrit [Volume Fraction] of Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 44.6,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 37.5,
+       "unit": "%"
+      },
+      "high": {
+       "value": 51.0,
+       "unit": "%"
+      },
+      "text": "37.5-51.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000024",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000055",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "MCHC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "786-4",
+       "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 33.9,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 31.5,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 35.7,
+       "unit": "g/dL"
+      },
+      "text": "31.5-35.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000025",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000004f",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "WBC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6690-2",
+       "display": "Leukocytes [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.4,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.4,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 10.8,
+       "unit": "x10E3/uL"
+      },
+      "text": "3.4-10.8"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000026",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000005b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PLT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "777-3",
+       "display": "Platelets [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 244.0,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 150.0,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 450.0,
+       "unit": "x10E3/uL"
+      },
+      "text": "150-450"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000027",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000067",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PH",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5803-2",
+       "display": "pH of Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.0
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 5.0
+      },
+      "high": {
+       "value": 8.0
+      },
+      "text": "5.0-8.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000028",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000007d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PROTEIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2887-8",
+       "display": "Protein [Presence] in Urine"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000029",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000077",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5792-7",
+       "display": "Glucose [Mass/volume] in Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2023-09-06T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000002a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000000f",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "FERRTN SER"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 55.0,
+     "unit": "µg/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 24.0,
+       "unit": "µg/L"
+      },
+      "high": {
+       "value": 336.0,
+       "unit": "µg/L"
+      },
+      "text": "24-336"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000002b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000038",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2345-7",
+       "display": "Glucose [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.3,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.6,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.5,
+       "unit": "mmol/L"
+      },
+      "text": "3.6-5.5"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000002c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000032",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CREATININE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 90.0,
+     "unit": "µmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 67.0,
+       "unit": "µmol/L"
+      },
+      "high": {
+       "value": 112.0,
+       "unit": "µmol/L"
+      },
+      "text": "67-112"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000002d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000010",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "NA"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 139.0,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 134.0,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 144.0,
+       "unit": "mmol/L"
+      },
+      "text": "134-144"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000002e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000011",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "K"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 4.1,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.5,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.2,
+       "unit": "mmol/L"
+      },
+      "text": "3.5-5.2"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000002f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000012",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TSH"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 2.14,
+     "unit": "uIU/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.45,
+       "unit": "uIU/mL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "uIU/mL"
+      },
+      "text": "0.45-4.50"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000030",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000002c",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "VITAMIN B12",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2132-9",
+       "display": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 412.0,
+     "unit": "pg/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 232.0,
+       "unit": "pg/mL"
+      },
+      "high": {
+       "value": 1245.0,
+       "unit": "pg/mL"
+      },
+      "text": "232-1245"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000031",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000044",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "A1C",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.4,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.8,
+       "unit": "%"
+      },
+      "high": {
+       "value": 5.6,
+       "unit": "%"
+      },
+      "text": "4.8-5.6"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000032",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000001a",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CHOLESTEROL, TOTAL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 184.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 100.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 199.0,
+       "unit": "mg/dL"
+      },
+      "text": "100-199"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000033",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000020",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HDL CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2085-9",
+       "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 58.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 39.0,
+       "unit": "mg/dL"
+      },
+      "text": ">39"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000034",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000026",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "LDL-CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "13457-7",
+       "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 104.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000035",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000062",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TRIGLYCERIDES",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2571-8",
+       "display": "Triglyceride [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 110.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 149.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-149"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000036",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000004a",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 14.6,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 13.0,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 17.7,
+       "unit": "g/dL"
+      },
+      "text": "13.0-17.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000037",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000003e",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMATOCRIT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4544-3",
+       "display": "Hematocrit [Volume Fraction] of Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 43.1,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 37.5,
+       "unit": "%"
+      },
+      "high": {
+       "value": 51.0,
+       "unit": "%"
+      },
+      "text": "37.5-51.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000038",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000056",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "MCHC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "786-4",
+       "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 33.9,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 31.5,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 35.7,
+       "unit": "g/dL"
+      },
+      "text": "31.5-35.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000039",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000050",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "WBC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6690-2",
+       "display": "Leukocytes [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.2,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.4,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 10.8,
+       "unit": "x10E3/uL"
+      },
+      "text": "3.4-10.8"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000003a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000005c",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PLATELETS",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "777-3",
+       "display": "Platelets [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 262.0,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 150.0,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 450.0,
+       "unit": "x10E3/uL"
+      },
+      "text": "150-450"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000003b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000068",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PH",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5803-2",
+       "display": "pH of Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.0
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 5.0
+      },
+      "high": {
+       "value": 8.0
+      },
+      "text": "5.0-8.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000003c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000007e",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PROTEIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2887-8",
+       "display": "Protein [Presence] in Urine"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000003d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000078",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5792-7",
+       "display": "Glucose [Mass/volume] in Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-03-14T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000003e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000075",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "FERRITIN, SERUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2276-4",
+       "display": "Ferritin [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 38.0,
+     "unit": "ng/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 24.0,
+       "unit": "ng/mL"
+      },
+      "high": {
+       "value": 336.0,
+       "unit": "ng/mL"
+      },
+      "text": "24-336"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000003f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000039",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2345-7",
+       "display": "Glucose [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 97.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 65.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "65-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000040",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000033",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CREATININE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 1.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.76,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 1.27,
+       "unit": "mg/dL"
+      },
+      "text": "0.76-1.27"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000041",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000072",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "SODIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2951-2",
+       "display": "Sodium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 141.0,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 134.0,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 144.0,
+       "unit": "mmol/L"
+      },
+      "text": "134-144"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000042",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000006e",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "POTASSIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2823-3",
+       "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 4.6,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.5,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.2,
+       "unit": "mmol/L"
+      },
+      "text": "3.5-5.2"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000043",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000000e",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TSH"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 2.44,
+     "unit": "uIU/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.45,
+       "unit": "uIU/mL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "uIU/mL"
+      },
+      "text": "0.45-4.50"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000044",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000002d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "VITAMIN B12",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2132-9",
+       "display": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 366.0,
+     "unit": "pg/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 232.0,
+       "unit": "pg/mL"
+      },
+      "high": {
+       "value": 1245.0,
+       "unit": "pg/mL"
+      },
+      "text": "232-1245"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000045",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000045",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN A1C",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.5,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.8,
+       "unit": "%"
+      },
+      "high": {
+       "value": 5.6,
+       "unit": "%"
+      },
+      "text": "4.8-5.6"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000046",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000001b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CHOLESTEROL, TOTAL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 192.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 100.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 199.0,
+       "unit": "mg/dL"
+      },
+      "text": "100-199"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000047",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000021",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HDL CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2085-9",
+       "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 55.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 39.0,
+       "unit": "mg/dL"
+      },
+      "text": ">39"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000048",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000027",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "LDL-CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "13457-7",
+       "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 112.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000049",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000063",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TRIGLYCERIDES",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2571-8",
+       "display": "Triglyceride [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 126.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 149.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-149"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000004a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000004b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 14.1,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 13.0,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 17.7,
+       "unit": "g/dL"
+      },
+      "text": "13.0-17.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000004b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000003f",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMATOCRIT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4544-3",
+       "display": "Hematocrit [Volume Fraction] of Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 42.0,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 37.5,
+       "unit": "%"
+      },
+      "high": {
+       "value": 51.0,
+       "unit": "%"
+      },
+      "text": "37.5-51.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000004c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000057",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "MCHC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "786-4",
+       "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 33.4,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 31.5,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 35.7,
+       "unit": "g/dL"
+      },
+      "text": "31.5-35.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000004d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000051",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "WBC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6690-2",
+       "display": "Leukocytes [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.9,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.4,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 10.8,
+       "unit": "x10E3/uL"
+      },
+      "text": "3.4-10.8"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000004e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000005d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PLATELETS",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "777-3",
+       "display": "Platelets [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 248.0,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 150.0,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 450.0,
+       "unit": "x10E3/uL"
+      },
+      "text": "150-450"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000004f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000069",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PH",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5803-2",
+       "display": "pH of Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.0
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 5.0
+      },
+      "high": {
+       "value": 8.0
+      },
+      "text": "5.0-8.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000050",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000007f",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PROTEIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2887-8",
+       "display": "Protein [Presence] in Urine"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000051",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000079",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5792-7",
+       "display": "Glucose [Mass/volume] in Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2024-10-22T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000052",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000000c",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Ferritin (S)"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 24.0,
+     "unit": "ng/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 24.0,
+       "unit": "ng/mL"
+      },
+      "high": {
+       "value": 336.0,
+       "unit": "ng/mL"
+      },
+      "text": "24-336"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000053",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000003a",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2345-7",
+       "display": "Glucose [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 101.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 65.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "65-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000054",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000034",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CREATININE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 1.06,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.76,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 1.27,
+       "unit": "mg/dL"
+      },
+      "text": "0.76-1.27"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000055",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000073",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "SODIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2951-2",
+       "display": "Sodium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 138.0,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 134.0,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 144.0,
+       "unit": "mmol/L"
+      },
+      "text": "134-144"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000056",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000006f",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "POTASSIUM",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2823-3",
+       "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.4,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.5,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.2,
+       "unit": "mmol/L"
+      },
+      "text": "3.5-5.2"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000057",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000000d",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TSH"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 2.9,
+     "unit": "uIU/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.45,
+       "unit": "uIU/mL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "uIU/mL"
+      },
+      "text": "0.45-4.50"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000058",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000002e",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Vit B-12",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2132-9",
+       "display": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 301.0,
+     "unit": "pg/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 232.0,
+       "unit": "pg/mL"
+      },
+      "high": {
+       "value": 1245.0,
+       "unit": "pg/mL"
+      },
+      "text": "232-1245"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000059",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000046",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN A1C",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.7,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.8,
+       "unit": "%"
+      },
+      "high": {
+       "value": 5.6,
+       "unit": "%"
+      },
+      "text": "4.8-5.6"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000005a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000001c",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "Cholesterol, Total",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 205.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 100.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 199.0,
+       "unit": "mg/dL"
+      },
+      "text": "100-199"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000005b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000022",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HDL CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2085-9",
+       "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 51.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 39.0,
+       "unit": "mg/dL"
+      },
+      "text": ">39"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000005c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000028",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "LDL-CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "13457-7",
+       "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 128.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000005d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000064",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TRIGLYCERIDES",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2571-8",
+       "display": "Triglyceride [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 141.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 149.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-149"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000005e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000004c",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HGB",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 13.6,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 13.0,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 17.7,
+       "unit": "g/dL"
+      },
+      "text": "13.0-17.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000005f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000040",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HCT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4544-3",
+       "display": "Hematocrit [Volume Fraction] of Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 40.8,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 37.5,
+       "unit": "%"
+      },
+      "high": {
+       "value": 51.0,
+       "unit": "%"
+      },
+      "text": "37.5-51.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000060",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000058",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "MCHC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "786-4",
+       "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 33.0,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 31.5,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 35.7,
+       "unit": "g/dL"
+      },
+      "text": "31.5-35.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000061",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000052",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "WBC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6690-2",
+       "display": "Leukocytes [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.6,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.4,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 10.8,
+       "unit": "x10E3/uL"
+      },
+      "text": "3.4-10.8"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000062",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000005e",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PLT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "777-3",
+       "display": "Platelets [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 239.0,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 150.0,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 450.0,
+       "unit": "x10E3/uL"
+      },
+      "text": "150-450"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000063",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000006a",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PH",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5803-2",
+       "display": "pH of Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.0
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 5.0
+      },
+      "high": {
+       "value": 8.0
+      },
+      "text": "5.0-8.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000064",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000080",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PROTEIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2887-8",
+       "display": "Protein [Presence] in Urine"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000065",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000007a",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5792-7",
+       "display": "Glucose [Mass/volume] in Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2025-04-08T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000066",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000008",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "FERRTN SER"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 18.0,
+     "unit": "µg/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 24.0,
+       "unit": "µg/L"
+      },
+      "high": {
+       "value": 336.0,
+       "unit": "µg/L"
+      },
+      "text": "24-336"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "L",
+        "display": "Low"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000067",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000003b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2345-7",
+       "display": "Glucose [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.5,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.6,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.5,
+       "unit": "mmol/L"
+      },
+      "text": "3.6-5.5"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000068",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000035",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CREATININE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 91.0,
+     "unit": "µmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 67.0,
+       "unit": "µmol/L"
+      },
+      "high": {
+       "value": 112.0,
+       "unit": "µmol/L"
+      },
+      "text": "67-112"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000069",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000009",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "NA"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 140.0,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 134.0,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 144.0,
+       "unit": "mmol/L"
+      },
+      "text": "134-144"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000006a",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000000a",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "K"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 4.8,
+     "unit": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.5,
+       "unit": "mmol/L"
+      },
+      "high": {
+       "value": 5.2,
+       "unit": "mmol/L"
+      },
+      "text": "3.5-5.2"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000006b",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000000b",
+    "status": "preliminary",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TSH"
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 3.1,
+     "unit": "uIU/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.45,
+       "unit": "uIU/mL"
+      },
+      "high": {
+       "value": 4.5,
+       "unit": "uIU/mL"
+      },
+      "text": "0.45-4.50"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000006c",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000002f",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "VITAMIN B12",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2132-9",
+       "display": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 268.0,
+     "unit": "pg/mL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 232.0,
+       "unit": "pg/mL"
+      },
+      "high": {
+       "value": 1245.0,
+       "unit": "pg/mL"
+      },
+      "text": "232-1245"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000006d",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000047",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "A1C",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4",
+       "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 5.6,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.8,
+       "unit": "%"
+      },
+      "high": {
+       "value": 5.6,
+       "unit": "%"
+      },
+      "text": "4.8-5.6"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000006e",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000001d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "CHOLESTEROL, TOTAL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2093-3",
+       "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 198.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 100.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 199.0,
+       "unit": "mg/dL"
+      },
+      "text": "100-199"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-00000000006f",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000023",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HDL CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2085-9",
+       "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 54.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 39.0,
+       "unit": "mg/dL"
+      },
+      "text": ">39"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000070",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000029",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "LDL-CHOLESTEROL",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "13457-7",
+       "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 118.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 99.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-99"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000071",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000065",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "TRIGLYCERIDES",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2571-8",
+       "display": "Triglyceride [Mass/volume] in Serum or Plasma"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 132.0,
+     "unit": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.0,
+       "unit": "mg/dL"
+      },
+      "high": {
+       "value": 149.0,
+       "unit": "mg/dL"
+      },
+      "text": "0-149"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "SERUM"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000072",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000004d",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMOGLOBIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "718-7",
+       "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 13.2,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 13.0,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 17.7,
+       "unit": "g/dL"
+      },
+      "text": "13.0-17.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000073",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000041",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "HEMATOCRIT",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4544-3",
+       "display": "Hematocrit [Volume Fraction] of Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 39.9,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 37.5,
+       "unit": "%"
+      },
+      "high": {
+       "value": 51.0,
+       "unit": "%"
+      },
+      "text": "37.5-51.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000074",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000059",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "MCHC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "786-4",
+       "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 32.8,
+     "unit": "g/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 31.5,
+       "unit": "g/dL"
+      },
+      "high": {
+       "value": 35.7,
+       "unit": "g/dL"
+      },
+      "text": "31.5-35.7"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000075",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000053",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "WBC",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "6690-2",
+       "display": "Leukocytes [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.3,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.4,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 10.8,
+       "unit": "x10E3/uL"
+      },
+      "text": "3.4-10.8"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000076",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000005f",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PLATELETS",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "777-3",
+       "display": "Platelets [#/volume] in Blood by Automated count"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 255.0,
+     "unit": "x10E3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 150.0,
+       "unit": "x10E3/uL"
+      },
+      "high": {
+       "value": 450.0,
+       "unit": "x10E3/uL"
+      },
+      "text": "150-450"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "WHOLE BLOOD"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000077",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000006b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PH",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5803-2",
+       "display": "pH of Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueQuantity": {
+     "value": 6.0
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 5.0
+      },
+      "high": {
+       "value": 8.0
+      },
+      "text": "5.0-8.0"
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ],
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000078",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "000000000000000000000081",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "PROTEIN",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2887-8",
+       "display": "Protein [Presence] in Urine"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000079",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "00000000000000000000007b",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "text": "GLUCOSE",
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "5792-7",
+       "display": "Glucose [Mass/volume] in Urine by Test strip"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+    },
+    "effectiveDateTime": "2026-01-19T00:00:00+00:00",
+    "valueString": "NEGATIVE",
+    "specimen": {
+     "display": "URINE"
+    }
+   }
+  }
+ ]
+}

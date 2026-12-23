@@ -10,7 +10,9 @@ screens ask about that record, and the answers are saved:
     frontend/src/demo/data/api.json      every answer, by request
     frontend/src/demo/data/lines.json    three tests as printed and resolved
     frontend/src/demo/data/cascade.json  the landing page's sample names, resolved
-    frontend/public/demo/*.pdf           the reports themselves
+    frontend/public/demo/                the reports themselves, and the record's
+                                         FHIR export: files, fetched only when
+                                         asked for
 
 Identifiers are renumbered, and the time of the run becomes one fixed date, so
 the same pipeline always writes the same files. tests/test_demo_export.py
@@ -38,7 +40,8 @@ from app.pipeline.mapping import resolve, should_force_review
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "frontend" / "src" / "demo" / "data"
-REPORTS = ROOT / "frontend" / "public" / "demo"
+FILES = ROOT / "frontend" / "public" / "demo"
+FHIR = "record.fhir.json"
 TEST = Path(__file__).resolve().parents[1] / "tests" / "test_demo_export.py"
 
 # When the demo's uploads happened, as far as the demo says: the day after the
@@ -78,9 +81,11 @@ async def build(client) -> dict[Path, bytes]:
 
     api, pdfs = await _ask(client, headers)
     pid = api["/patients"][0]["id"]
+    fhir = f"/observations/{pid}/fhir"
     bundle = {
         "api": api,
-        "files": {path: name for path, (name, _) in pdfs.items()},
+        "fhir": api.pop(fhir),
+        "files": {fhir: FHIR, **{path: name for path, (name, _) in pdfs.items()}},
         "lines": _lines(api, pid),
         "cascade": [await _resolved(*sample) for sample in CASCADE],
     }
@@ -88,8 +93,9 @@ async def build(client) -> dict[Path, bytes]:
 
     out = {DATA / f"{part}.json": _pretty(bundle[part]) for part in ("lines", "cascade")}
     out[DATA / "api.json"] = _pretty({"answers": bundle["api"], "files": bundle["files"]})
+    out[FILES / FHIR] = _pretty(bundle["fhir"])
     for name, data in pdfs.values():
-        out[REPORTS / name] = data
+        out[FILES / name] = data
     return out
 
 
@@ -235,8 +241,8 @@ def _pretty(value) -> bytes:
 
 
 def write(files: dict[Path, bytes]) -> None:
-    """Replace the committed demo with `files`, removing reports it no longer has."""
-    for old in REPORTS.glob("*.pdf"):
+    """Replace the committed demo with `files`, removing any it no longer has."""
+    for old in FILES.glob("*"):
         if old not in files:
             old.unlink()
     for path, data in files.items():
@@ -246,7 +252,7 @@ def write(files: dict[Path, bytes]) -> None:
 
 def stale(files: dict[Path, bytes]) -> list[str]:
     """The committed demo files that differ from `files`, by name."""
-    committed = {*DATA.glob("*.json"), *REPORTS.glob("*.pdf")}
+    committed = {*DATA.glob("*.json"), *FILES.glob("*")}
     return sorted(str(p.relative_to(ROOT)) for p in committed | files.keys()
                   if not p.exists() or p not in files or p.read_bytes() != files[p])
 

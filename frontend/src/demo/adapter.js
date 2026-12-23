@@ -18,10 +18,11 @@ const READ_ONLY =
 const MISSING = "That is not part of the demo.";
 
 let saved;
-const answers = () => (saved ??= import("./data/api.json").then((m) => m.default));
+/** The saved answers, fetched once. Called early to start the download. */
+export const loadAnswers = () => (saved ??= import("./data/api.json").then((m) => m.default));
 
 export default async function demoAdapter(config) {
-  const { answers: byRequest, files } = await answers();
+  const { answers: byRequest, files } = await loadAnswers();
   const method = (config.method ?? "get").toUpperCase();
   const { url } = config;
 

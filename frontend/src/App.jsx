@@ -8,10 +8,15 @@ import AppShell from "./app/AppShell.jsx";
 import NotFound from "./screens/NotFound.jsx";
 import Waiting from "./components/Waiting.jsx";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
+import { inDemo } from "./demo/mode.js";
+import { loadResults, preloadDemo, preloadOnIntent } from "./demo/preload.js";
 import { PatientProvider } from "./patients/PatientContext.jsx";
 import Footer from "./sections/Footer.jsx";
 import Hero from "./sections/Hero.jsx";
 import Masthead from "./sections/Masthead.jsx";
+// Static too: a lazy route that is the whole page holds a fallback on screen
+// for React's 300 ms reveal throttle, and this one is a few lines.
+import Demo from "./screens/Demo.jsx";
 
 // The landing page and the signed-in app are two different products sharing a
 // bundle, and nobody needs both at once. Splitting per route keeps the landing
@@ -19,7 +24,7 @@ import Masthead from "./sections/Masthead.jsx";
 // free of the cascade section's three.js.
 const Cascade = lazy(() => import("./sections/cascade/Cascade.jsx"));
 const SignIn = lazy(() => import("./screens/SignIn.jsx"));
-const Trends = lazy(() => import("./screens/Trends.jsx"));
+const Trends = lazy(loadResults);
 const Reports = lazy(() => import("./screens/Reports.jsx"));
 const Upload = lazy(() => import("./screens/Upload.jsx"));
 const Review = lazy(() => import("./screens/Review.jsx"));
@@ -29,7 +34,12 @@ const Invite = lazy(() => import("./screens/Invite.jsx"));
 const Aliases = lazy(() => import("./screens/Aliases.jsx"));
 const ResetPassword = lazy(() => import("./screens/ResetPassword.jsx"));
 const Privacy = lazy(() => import("./screens/Privacy.jsx"));
-const Demo = lazy(() => import("./screens/Demo.jsx"));
+
+// Opening the demo, or reloading inside it: fetch its answers and its first
+// screen now, alongside each other, rather than one after the other once
+// React asks for them. Anywhere else, as soon as a visitor reaches for it.
+if (inDemo() || window.location.pathname === "/demo") preloadDemo();
+else preloadOnIntent();
 
 const queryClient = new QueryClient({
   defaultOptions: {
