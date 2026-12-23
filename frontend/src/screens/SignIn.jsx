@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { api, messageFor } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import IntervalRail from "../components/IntervalRail";
+import lines from "../demo/data/lines.json";
 import "./SignIn.css";
 
 /**
@@ -18,14 +19,14 @@ import "./SignIn.css";
  * not undo that.
  */
 
-const PROOF = [
-  { lab: "Quest Diagnostics", printed: "FERRITIN, SERUM", value: 18, unit: "ng/mL",
-    low: 24, high: 336, flag: "low" },
-  { lab: "LabCorp", printed: "HGB", value: 14.6, unit: "g/dL",
-    low: 13.0, high: 17.7, flag: "normal" },
-  { lab: "Sutter Health", printed: "FERRTN SER", value: 40, unit: "µg/L",
-    low: 24, high: 336, flag: "normal" },
-];
+// The last glucose each lab printed in the demo's reports, as printed: one
+// test from three labs, in two units, each against its own printed range.
+const PROOF = [...new Map(lines.find((l) => l.code === "2345-7").readings.map((r) => [r.lab, r])).values()]
+  .map((r) => {
+    const [low, high] = (r.printed_range ?? "").split("-").map(Number);
+    return { lab: r.lab, printed: r.printed_name, value: Number(r.printed_value),
+             unit: r.printed_unit, low, high, flag: r.flag };
+  });
 
 // The API's word for "the password was right, now prove the second factor".
 // Matched rather than inferred from the status: a plain 401 here means the
@@ -271,7 +272,7 @@ export default function SignIn() {
           <p className="eyebrow">What you are signing into</p>
           <ul className="proof">
             {PROOF.map((p) => (
-              <li key={p.printed} className="proof__row">
+              <li key={p.lab} className="proof__row">
                 <div className="proof__head">
                   <span className="proof__printed num">{p.printed}</span>
                   <span className="proof__lab">{p.lab}</span>
@@ -291,8 +292,8 @@ export default function SignIn() {
             ))}
           </ul>
           <p className="proof__note">
-            Three spellings, two units, one chart. Every number traceable to the
-            page it came from.
+            One test from three labs, in two units, as their reports printed it:
+            in LabLedger, one line. Every number traces to the page it came from.
           </p>
         </aside>
       </div>
