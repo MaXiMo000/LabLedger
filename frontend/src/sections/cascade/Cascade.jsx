@@ -2,7 +2,8 @@ import { Suspense, lazy, useMemo, useState } from "react";
 import useHoverTarget from "../../hooks/useHoverTarget";
 import SceneBoundary from "../../components/SceneBoundary";
 import StillCascade from "./StillCascade";
-import { REVIEW, SAMPLES, STAGES, pathFor } from "./stages";
+import { SAMPLES } from "./samples";
+import { REVIEW, STAGES, pathFor } from "./stages";
 import "./Cascade.css";
 
 // Three.js is ~235 kB gzipped and nothing above the fold needs it, so the
