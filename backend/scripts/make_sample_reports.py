@@ -7,7 +7,8 @@ labs. They are built to exercise the parts of the pipeline that matter:
 
   * the same analyte printed differently by each lab
     ("FERRITIN, SERUM" / "Ferritin (S)" / "FERRTN SER")
-  * a unit change between labs (ng/mL vs µg/L) so conversion is tested
+  * unit changes between labs (ng/mL vs µg/L, and creatinine and glucose in
+    SI units), so conversion is tested and a chart of the raw numbers is wrong
   * different column orders per lab, so the extractor cannot rely on position
   * values that drift over time, so a trend has a shape
   * a few out-of-range values, so flagging shows
@@ -75,12 +76,16 @@ LABS = [
         "rename": {
             "FERRITIN, SERUM": "FERRTN SER",
             "HEMOGLOBIN A1C": "A1C",
-            "CREATININE": "CREAT",
             "SODIUM": "NA",
             "POTASSIUM": "K",
         },
         # Same analyte, different unit: the conversion table gets exercised.
-        "unit_swap": {"FERRITIN, SERUM": ("µg/L", 1.0)},
+        # (unit, factor from the panel's unit, decimals printed, range in that unit)
+        "unit_swap": {
+            "FERRITIN, SERUM": ("µg/L", 1.0, 2, "24-336"),
+            "CREATININE": ("µmol/L", 88.4, 0, "67-112"),
+            "GLUCOSE": ("mmol/L", 1 / 18.0, 1, "3.6-5.5"),
+        },
     },
 ]
 
@@ -111,7 +116,9 @@ def flag_for(value, ref):
 
 
 def build(path: Path, lab: dict, when: date, idx: int) -> None:
-    c = canvas.Canvas(str(path), pagesize=letter)
+    # Invariant: no creation time or random id, so the same report is the same
+    # bytes every time, and the published demo can be checked against them.
+    c = canvas.Canvas(str(path), pagesize=letter, invariant=1)
     y = 740
 
     c.setFont("Helvetica-Bold", 13)
@@ -145,9 +152,11 @@ def build(path: Path, lab: dict, when: date, idx: int) -> None:
         c.setFont("Helvetica", 8)
         for name, unit, ref, value in rows:
             printed = lab["rename"].get(name, name)
-            if name in lab["unit_swap"]:
-                unit, factor = lab["unit_swap"][name]
-                value = round(value * factor, 2) if isinstance(value, (int, float)) else value
+            # Numbers only: the urinalysis prints its own GLUCOSE, as NEGATIVE.
+            if name in lab["unit_swap"] and isinstance(value, (int, float)):
+                unit, factor, digits, ref = lab["unit_swap"][name]
+                value = round(value * factor, digits)
+                value = int(value) if digits == 0 else value
             flag = flag_for(value, ref) if isinstance(value, (int, float)) else ""
 
             c.drawString(60, y, printed)

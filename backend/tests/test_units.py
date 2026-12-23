@@ -7,6 +7,8 @@ that can ship unnoticed.
 
 from datetime import date
 
+import make_sample_reports
+
 from app.pipeline.ranges import (
     age_on,
     flag_against_range,
@@ -47,6 +49,13 @@ def test_creatinine_molar_to_mass():
     value, unit, _ = to_canonical("2160-0", 88.4, "µmol/L")
     assert unit == "mg/dL"
     assert abs(value - 1.0) < 0.01
+
+
+def test_a_conversion_carries_no_binary_noise():
+    """5.3 * 18 is 95.39999999999999 in floating point. Stored as computed, it
+    would be charted, shown and exported that way."""
+    value, _, _ = to_canonical("2345-7", 5.3, "mmol/L")
+    assert value == 95.4
 
 
 def test_cholesterol_molar_to_mass():
@@ -219,3 +228,26 @@ def test_the_labs_own_flag_still_wins_either_way():
     which no comparison against an interval can see."""
     assert flag_against_range(80.0, 0.9, 0.74, 1.35, "builtin", "H") == "high"
     assert flag_against_range(80.0, 0.9, 0.74, 1.35, "pdf", "L") == "low"
+
+
+async def test_a_converted_value_is_shown_against_a_converted_range(client, account, tmp_path):
+    """A printed range is stored in the lab's unit, where the flag compares it.
+    Sent beside the converted value it was still 3.6-5.5 mmol/L next to 95.4
+    mg/dL, so the results list drew a normal glucose far past its range."""
+    from app.worker import process_document
+    h, pid = account
+    sutter = make_sample_reports.LABS[2]  # prints glucose in mmol/L
+    pdf = tmp_path / "report.pdf"
+    make_sample_reports.build(pdf, sutter, date(2024, 3, 14), 2)
+    doc = (await client.post(f"/api/documents/{pid}", headers=h,
+           files={"file": ("report.pdf", pdf.read_bytes(), "application/pdf")})).json()["id"]
+    await process_document({}, doc)
+
+    series = (await client.get(f"/api/observations/{pid}/series", headers=h,
+                               params={"loinc": "2345-7"})).json()
+    point = series["points"][0]
+    assert (point["value"], point["unit"], point["flag"]) == (95.4, "mg/dL", "normal")
+    assert (point["ref_low"], point["ref_high"]) == (64.8, 99.0)
+    panel = next(p for p in (await client.get(f"/api/observations/{pid}/panels", headers=h)).json()
+                 if p["loinc_code"] == "2345-7")
+    assert (panel["ref_low"], panel["ref_high"]) == (64.8, 99.0)

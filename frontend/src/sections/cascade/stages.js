@@ -1,10 +1,7 @@
 /**
  * The cascade, as it actually runs in app/pipeline/mapping.py.
  *
- * Every sample below is a real printed lab string, and every outcome is what
- * the deployed cascade returns for it. Nothing here is illustrative: the whole
- * point of the section is that the resolution path differs per name, and that
- * the model is reached last and rarely.
+ * The samples followed through it are in samples.js.
  */
 
 export const STAGES = [
@@ -64,59 +61,20 @@ export const STAGES = [
   },
 ];
 
+/** The pipeline's name for each stage, where it differs from the id above. */
+const PIPELINE_NAMES = { related_corroborated: "related", narrowed_fuzzy: "fuzzy" };
+
+/** The stage the pipeline reports (`exact`, `related_corroborated`…), or null. */
+export function stageOf(pipelineStage) {
+  const id = PIPELINE_NAMES[pipelineStage] ?? pipelineStage;
+  return STAGES.find((s) => s.id === id) ?? null;
+}
+
 export const REVIEW = {
   id: "review",
   name: "Review queue",
   what: "Anything unresolved, anything a model chose, and every critical analyte.",
 };
-
-/** Real strings, real outcomes. */
-export const SAMPLES = [
-  {
-    printed: "FERRITIN, SERUM",
-    specimen: "Serum",
-    unit: "ng/mL",
-    stops: "exact",
-    code: "2276-4",
-    display: "Ferritin [Mass/volume] in Serum or Plasma",
-    confidence: 0.95,
-    review: false,
-    note: "Not on the curated list, but it matches a primary LOINC name outright.",
-  },
-  {
-    printed: "HGB",
-    specimen: "Whole blood",
-    unit: "g/dL",
-    stops: "curated",
-    code: "718-7",
-    display: "Hemoglobin [Mass/volume] in Blood",
-    confidence: 0.98,
-    review: false,
-    note: "One of the everyday names on the hand-checked list, so it is settled before anything fuzzy runs. In LOINC itself “HGB” is only an associated name.",
-  },
-  {
-    printed: "TSH",
-    specimen: "Serum",
-    unit: "uIU/mL",
-    stops: "related",
-    code: "3016-3",
-    display: "Thyrotropin [Units/volume] in Serum or Plasma",
-    confidence: 0.85,
-    review: true,
-    note: "Not on the curated list, and only an associated name of the right code. The specimen and the unit both agree, so it is proposed, and you confirm it.",
-  },
-  {
-    printed: "TBILI",
-    specimen: "Serum",
-    unit: "mg/dL",
-    stops: null,
-    code: null,
-    display: null,
-    confidence: 0,
-    review: true,
-    note: "Nothing before the model settles it: the one candidate left is a ratio of two bilirubins, not the total. Whatever the model makes of that list, it goes to you with a search box — the intended failure, not a bug.",
-  },
-];
 
 /** Each stage's part in a sample's path: passed, caught it, or never reached. */
 export function pathFor(sample) {

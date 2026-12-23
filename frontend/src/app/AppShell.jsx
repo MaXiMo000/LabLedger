@@ -1,5 +1,7 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import Brand from "../components/Brand";
+import { inDemo } from "../demo/mode";
 import PatientSwitcher from "../patients/PatientSwitcher";
 import "./AppShell.css";
 
@@ -14,14 +16,19 @@ const NAV = [
 
 export default function AppShell() {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const demo = inDemo();
+  // Out of the demo, to the page it was opened from or to make an account.
+  const leave = (to) => {
+    navigate(to);
+    signOut();
+  };
 
   return (
     <div className="shell">
       <header className="shell__bar">
         <div className="page shell__bar-inner">
-          <NavLink to="/app" className="shell__mark">
-            LabLedger
-          </NavLink>
+          <Brand to="/app" className="shell__mark" />
 
           <PatientSwitcher />
 
@@ -40,8 +47,8 @@ export default function AppShell() {
 
           <div className="shell__account">
             <span className="shell__who">{user?.name ?? user?.email}</span>
-            <button className="shell__signout" onClick={signOut}>
-              Sign out
+            <button className="shell__signout" onClick={demo ? () => leave("/") : signOut}>
+              {demo ? "Leave the demo" : "Sign out"}
             </button>
           </div>
         </div>
@@ -49,10 +56,18 @@ export default function AppShell() {
 
       {/* Every screen, so nobody mistakes the sample for somebody's results
           or wonders why nothing can be changed. */}
-      {user?.demo && (
+      {demo && (
         <p className="shell__demo" role="note">
-          A read-only demo: six synthetic reports for a person who does not
-          exist. <a href="/signin">Create an account</a> to read your own.
+          <span className="page shell__demo-inner">
+            <span>
+              The demo: six reports from three labs, generated for a person who
+              does not exist. It runs in your browser, and nothing in it can be
+              changed.
+            </span>
+            <button className="shell__demo-cta" onClick={() => leave("/signin?create")}>
+              Create an account
+            </button>
+          </span>
         </p>
       )}
 

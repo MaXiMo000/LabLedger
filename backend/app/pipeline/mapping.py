@@ -41,7 +41,9 @@ from app.models.loinc import LoincEntry
 # "FERRITIN" and "FERRITIN, SERUM" two different alias keys.
 _SPECIMEN_SUFFIX = re.compile(
     r",?\s*\b(SERUM|PLASMA|SER/PLAS|SERUM/PLASMA|BLOOD|WHOLE BLOOD|URINE|"
-    r"RANDOM URINE|24 HR URINE|CSF|STOOL|PLAS)\b\s*$", re.IGNORECASE)
+    r"RANDOM URINE|24 HR URINE|CSF|STOOL|PLAS)\b\s*$"
+    # "SER" for serum, but only after a name: printed alone, it is serine.
+    r"|(?<=\S)[,\s]+SER\s*$", re.IGNORECASE)
 _NOISE = re.compile(r"\b(LEVEL|TEST|RESULT|QUANT|QUANTITATIVE|SERUM LEVEL)\b\s*$", re.IGNORECASE)
 _PUNCT = re.compile(r"[^\w\s%/+.-]")
 _WS = re.compile(r"\s+")

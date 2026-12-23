@@ -1,5 +1,7 @@
 import os
+import sys
 import time
+from pathlib import Path
 
 # Must precede any `app.*` import: pydantic-settings reads the environment at
 # import time, and ENV=test is what disables the per-IP rate limits. Without
@@ -20,6 +22,9 @@ from app.models.user import User
 from app.security import TOTP_STEP, totp_at
 
 TEST_DB = "labledger_test"
+
+# The sample-report generator and the demo export live in scripts/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 # NOT parallelised, and the reason is a hard constraint rather than a
 # preference. The fixture wipes user collections between tests, so xdist

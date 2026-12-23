@@ -3,7 +3,7 @@ from datetime import timedelta
 import jwt
 from beanie import PydanticObjectId
 from bson.errors import InvalidId
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.audit import set_actor
@@ -22,7 +22,6 @@ _TOUCH_AFTER = timedelta(seconds=60)
 
 
 async def current_user(
-    request: Request,
     cred: HTTPAuthorizationCredentials | None = Depends(_bearer),
 ) -> User:
     """Resolve the bearer token to a user, or raise 401/403.
@@ -52,27 +51,7 @@ async def current_user(
     if user is None or session.user_id != user.id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Invalid token")
     set_actor(user)
-    if user.demo_until is not None:
-        _keep_to_reading(user, request)
     return user
-
-
-def _keep_to_reading(user: User, request: Request) -> None:
-    """Hold a demo visitor to looking, and end the visit on time.
-
-    A visitor's viewer grant on the demo record already refuses every
-    clinical write. This refuses the rest (records of their own, account
-    settings) in the one place every authenticated route passes, so no route
-    has to remember that visitors exist.
-    """
-    if user.demo_until < utcnow():
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "The demo has ended")
-    if request.method not in ("GET", "HEAD", "OPTIONS"):
-        raise HTTPException(
-            status.HTTP_403_FORBIDDEN,
-            "This is a read-only demo. Create an account to add your own reports.",
-            headers={"X-Credential-Valid": "1"},
-        )
 
 
 async def _live_session(sid: str | None) -> Session:

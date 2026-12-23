@@ -6,6 +6,7 @@ from beanie import Document, Indexed, PydanticObjectId
 from pydantic import BaseModel, Field
 
 from app.models.user import utcnow
+from app.pipeline.units import scale
 
 MappingStage = Literal[
     "alias",                 # user-confirmed lookup, conf 1.00
@@ -71,6 +72,21 @@ class Observation(Document):
     review_status: ReviewStatus = "auto"
 
     created_at: datetime = Field(default_factory=utcnow)
+
+    @property
+    def canonical_range(self) -> tuple[float | None, float | None]:
+        """The reference range in the unit of `canonical_value`.
+
+        A printed range is stored as printed, in the lab's unit, because the
+        flag compares it with the printed value. Shown beside the converted
+        value it has to be converted the same way: 5.3 mmol/L glucose is 95.4
+        mg/dL, and its printed 3.6-5.5 is 64.8-99. A built-in range is in the
+        canonical unit already.
+        """
+        if self.ref_source != "pdf" or not self.unit_conversion_factor:
+            return self.ref_low, self.ref_high
+        return (scale(self.ref_low, self.unit_conversion_factor),
+                scale(self.ref_high, self.unit_conversion_factor))
 
     class Settings:
         name = "observations"

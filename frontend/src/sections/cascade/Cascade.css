@@ -27,28 +27,6 @@
   margin-top: var(--s6);
 }
 
-.chip {
-  padding: 0.375rem 0.75rem;
-  font-size: var(--text-small);
-  color: var(--ink-muted);
-  background: var(--paper-raised);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: border-color var(--dur-1) var(--ease),
-              color var(--dur-1) var(--ease),
-              background var(--dur-1) var(--ease);
-}
-.chip:hover { border-color: var(--ink-faint); color: var(--ink); }
-
-/* Selected state is weight and ink, not a fill: the chips are a control
-   strip, not a row of buttons competing with the primary action. */
-.chip--on {
-  color: var(--paper-raised);
-  background: var(--ink);
-  border-color: var(--ink);
-}
-
 /* ---- layout ------------------------------------------------------------ */
 
 .cascade__body {
@@ -69,13 +47,6 @@
 }
 
 .cascade__stage canvas { display: block; }
-
-.cascade__loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
 
 .cascade__caption {
   position: absolute;

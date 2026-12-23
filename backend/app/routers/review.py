@@ -285,6 +285,28 @@ async def forget_alias(alias_id: str, user: User = Depends(current_user)):
         await _refresh_document(document_id)
 
 
+class PendingCount(BaseModel):
+    """How many rows await confirmation."""
+
+    pending: int
+
+
+@router.get("/{patient_id}/count", response_model=PendingCount)
+async def pending_count(
+    patient: Patient = Depends(access.require_patient(access.CAN_READ, "list", "review")),
+):
+    """Count every row awaiting confirmation for one patient.
+
+    The whole queue, including rows the cascade found no test for, which a
+    per-test tally cannot see. `queue` pages through the same rows, and
+    computes candidates for each, which a count does not need.
+    """
+    return PendingCount(pending=await Observation.find(
+        Observation.patient_id == patient.id,
+        Observation.review_status == "pending",
+    ).count())
+
+
 @router.get("/{patient_id}", response_model=list[ReviewItem])
 async def queue(
     limit: int = Query(default=50, ge=1, le=200),

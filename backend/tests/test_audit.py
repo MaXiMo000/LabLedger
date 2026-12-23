@@ -7,12 +7,14 @@ test walks the whole clinical API surface and asserts every call left a trace.
 
 import asyncio
 import re
+from datetime import datetime
 from pathlib import Path
+from typing import get_args
 
 import pytest
 
 from app.audit import record, verify_chain
-from app.models.audit import AuditEntry
+from app.models.audit import AuditAction, AuditEntry, ResourceType
 from app.worker import process_document
 from tests.conftest import signup
 
@@ -118,22 +120,33 @@ async def test_sign_in_and_failed_sign_in_are_both_recorded(client):
 
 # --- what the log must never contain ----------------------------------------
 
+# What each kind of resource id may be: an object id, a LOINC code, a panel key.
+# Written out here rather than imported, so the app cannot loosen it unnoticed.
+IDENTIFIER = re.compile(r"[0-9a-f]{24}|\d{1,7}-\d|[a-z][a-z_]{0,31}")
+
+
 async def test_the_log_holds_no_clinical_content(client):
     """Ids and actions only. An audit trail that leaks the data it protects is
-    a second copy of the problem — and a filename alone can be a diagnosis."""
+    a second copy of the problem — and a filename alone can be a diagnosis.
+
+    Checked field by field against what each may hold. Searching the joined
+    text for a value such as "18" failed whenever a random id contained those
+    digits, and would fail every time on a LOINC code such as 718-7."""
     h, pid = await signed_in(client)
     doc_id = await with_document(client, h, pid)
     await client.get(f"/api/documents/item/{doc_id}", headers=h)
+    await client.get(f"/api/observations/{pid}/series", headers=h, params={"loinc": "2276-4"})
+    # Free text in a parameter is the caller's, and is not copied in.
+    await client.get(f"/api/observations/{pid}/series", headers=h,
+                     params={"loinc": "FERRITIN, SERUM 18 ng/mL"})
 
-    blob = " ".join(
-        f"{e.action} {e.resource} {e.resource_id or ''}"
-        for e in await AuditEntry.find().to_list()
-    )
-    # Database ids are random hex and are allowed here; one containing "18"
-    # is not the ferritin value.
-    blob = re.sub(r"[0-9a-f]{24}", "", blob)
-    for leak in ("FERRITIN", "ng/mL", "Quest", "q.pdf", "SERUM", "18"):
-        assert leak not in blob, f"audit log leaked {leak!r}"
+    entries = await AuditEntry.find().to_list()
+    assert entries
+    for e in entries:
+        assert e.action in get_args(AuditAction)
+        assert e.resource in get_args(ResourceType)
+        assert e.resource_id is None or IDENTIFIER.fullmatch(e.resource_id), e.resource_id
+    assert "2276-4" in {e.resource_id for e in entries}  # the code read is recorded
 
 
 # --- reading the trail ------------------------------------------------------
@@ -156,7 +169,9 @@ async def test_trail_is_newest_first(client):
     await with_document(client, h, pid)
     await client.get(f"/api/documents/{pid}", headers=h)
     rows = (await client.get("/api/audit", headers=h)).json()
-    times = [r["at"] for r in rows]
+    # As times, not text: a time on a whole second is sent as "...:40Z" and
+    # one just after as "...:40.009000Z", and as text "Z" sorts after ".".
+    times = [datetime.fromisoformat(r["at"]) for r in rows]
     assert times == sorted(times, reverse=True)
 
 

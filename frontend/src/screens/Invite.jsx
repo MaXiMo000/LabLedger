@@ -38,7 +38,7 @@ export default function Invite() {
     if (status === "in" && claim.isIdle) claim.mutate();
   }, [status, claim]);
 
-  if (status === "loading") {
+  if (status === "loading" || status === "idle") {
     return <div className="boot" role="status">Checking your session…</div>;
   }
 

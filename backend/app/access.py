@@ -21,6 +21,7 @@ non-existent one. The second factor is the one exception, explained at
 `_mfa_wall`.
 """
 
+import re
 from datetime import datetime, timedelta
 
 from beanie import PydanticObjectId
@@ -103,6 +104,13 @@ async def require(
     return patient
 
 
+# What a request parameter must look like to be copied into the trail: an object
+# id, a LOINC code or a panel key. The gate runs before the route validates its
+# parameters, so anything else is the caller's free text, and the trail holds
+# identifiers only.
+_IDENTIFIER = re.compile(r"[0-9a-f]{24}|\d{1,7}-\d|[a-z][a-z_]{0,31}")
+
+
 def require_patient(
     minimum: Role = CAN_READ,
     action: AuditAction = "read",
@@ -112,7 +120,8 @@ def require_patient(
     """Return the dependency every route under `/{patient_id}` declares.
 
     `resource_param` names a path or query parameter that says more precisely
-    what was touched (a LOINC code, an invitation) for the audit entry.
+    what was touched (a LOINC code, an invitation) for the audit entry. It is
+    recorded only if it looks like an identifier.
     """
 
     async def gate(
@@ -123,7 +132,7 @@ def require_patient(
             detail = (request.path_params.get(resource_param)
                       or request.query_params.get(resource_param))
         return await require(user, patient_id, minimum, action, resource,
-                             detail[:64] if detail else None)
+                             detail if detail and _IDENTIFIER.fullmatch(detail) else None)
 
     # Read by tests/test_choke_point.py, which walks every route's dependencies.
     gate.choke_point = (minimum, action, resource)

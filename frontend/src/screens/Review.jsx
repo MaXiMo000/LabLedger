@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, messageFor } from "../api/client";
+import { inDemo } from "../demo/mode";
 import { usePatient } from "../patients/PatientContext";
 import { keyAction } from "./reviewKeys";
 import "./Review.css";
@@ -157,7 +158,7 @@ function Item({ item, focused, takeFocus, onDone }) {
         <input
           ref={search}
           className="field__input"
-          placeholder="Search all 58,252 codes…"
+          placeholder={inDemo() ? "Search the codes in this demo…" : "Search all 58,252 codes…"}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

@@ -199,7 +199,7 @@ async def export_patient(
                 "loinc_code": o.loinc_code, "loinc_display": o.loinc_display,
                 "value": o.canonical_value, "unit": o.canonical_unit,
                 "value_operator": o.value_operator,
-                "reference_low": o.ref_low, "reference_high": o.ref_high,
+                "reference_low": o.canonical_range[0], "reference_high": o.canonical_range[1],
                 "reference_source": o.ref_source, "flag": o.flag,
                 # How the mapping was reached, not just what it decided — an
                 # export that drops the provenance is not the same record.

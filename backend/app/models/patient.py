@@ -38,8 +38,6 @@ class Patient(Document):
 
     created_by: Annotated[PydanticObjectId, Indexed()]
     created_at: datetime = Field(default_factory=utcnow)
-    # The synthetic record demo visitors are shown (scripts/seed_demo.py).
-    demo: bool = False
 
     class Settings:
         name = "patients"

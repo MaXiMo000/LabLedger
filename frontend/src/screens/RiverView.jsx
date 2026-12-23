@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { api } from "../api/client";
-import { niceBounds } from "./TrendChart";
+import { niceBounds } from "../scale";
 import { movedTogether, stepStops } from "./river.js";
 import "./RiverView.css";
 

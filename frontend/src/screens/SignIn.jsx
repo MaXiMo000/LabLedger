@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api, messageFor } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import Brand from "../components/Brand";
 import IntervalRail from "../components/IntervalRail";
+import lines from "../demo/data/lines.json";
 import "./SignIn.css";
 
 /**
@@ -18,14 +20,14 @@ import "./SignIn.css";
  * not undo that.
  */
 
-const PROOF = [
-  { lab: "Quest Diagnostics", printed: "FERRITIN, SERUM", value: 18, unit: "ng/mL",
-    low: 24, high: 336, flag: "low" },
-  { lab: "LabCorp", printed: "HGB", value: 14.6, unit: "g/dL",
-    low: 13.0, high: 17.7, flag: "normal" },
-  { lab: "Sutter Health", printed: "FERRTN SER", value: 40, unit: "µg/L",
-    low: 24, high: 336, flag: "normal" },
-];
+// The last glucose each lab printed in the demo's reports, as printed: one
+// test from three labs, in two units, each against its own printed range.
+const PROOF = [...new Map(lines.find((l) => l.code === "2345-7").readings.map((r) => [r.lab, r])).values()]
+  .map((r) => {
+    const [low, high] = (r.printed_range ?? "").split("-").map(Number);
+    return { lab: r.lab, printed: r.printed_name, value: Number(r.printed_value),
+             unit: r.printed_unit, low, high, flag: r.flag };
+  });
 
 // The API's word for "the password was right, now prove the second factor".
 // Matched rather than inferred from the status: a plain 401 here means the
@@ -44,7 +46,7 @@ export default function SignIn() {
   // Google has signed this person in and the account has a second factor on:
   // the callback holds the sign-in open for the code and nothing else.
   const googleCode = params.get("step") === "code";
-  const [mode, setMode] = useState("in"); // in | up
+  const [mode, setMode] = useState(params.has("create") ? "up" : "in"); // in | up
   const [form, setForm] = useState({ email: "", name: "", password: "", code: "" });
   const [error, setError] = useState(GOOGLE_ERRORS[params.get("error")] ?? null);
   const [busy, setBusy] = useState(false);
@@ -54,7 +56,7 @@ export default function SignIn() {
 
   const { signIn, register, establish, status } = useAuth();
   // Submitting before the server is up would only time out.
-  const waking = status === "waking" || status === "loading";
+  const waking = status === "waking" || status === "loading" || status === "idle";
   const navigate = useNavigate();
   // Where the user was going before they were sent here. An invitation link
   // lands on /signin, and dropping them at /app afterwards would strand them
@@ -99,7 +101,7 @@ export default function SignIn() {
     <div className="signin">
       <div className="signin__grid">
         <div className="signin__panel">
-          <Link to="/" className="signin__mark">LabLedger</Link>
+          <Brand className="signin__mark" />
 
           <h1 className="signin__title">
             {creating ? "Create your account" : "Sign in"}
@@ -271,7 +273,7 @@ export default function SignIn() {
           <p className="eyebrow">What you are signing into</p>
           <ul className="proof">
             {PROOF.map((p) => (
-              <li key={p.printed} className="proof__row">
+              <li key={p.lab} className="proof__row">
                 <div className="proof__head">
                   <span className="proof__printed num">{p.printed}</span>
                   <span className="proof__lab">{p.lab}</span>
@@ -291,8 +293,8 @@ export default function SignIn() {
             ))}
           </ul>
           <p className="proof__note">
-            Three spellings, two units, one chart. Every number traceable to the
-            page it came from.
+            One test from three labs, in two units, as their reports printed it:
+            in LabLedger, one line. Every number traces to the page it came from.
           </p>
         </aside>
       </div>

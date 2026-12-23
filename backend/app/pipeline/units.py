@@ -130,7 +130,17 @@ def to_canonical(
         # an unexpected unit are usually reporting something genuinely
         # different, and assuming parity is how a 10x error ships.
         return None, None, None
-    return value * factor, canonical_unit, factor
+    return scale(value, factor), canonical_unit, factor
+
+
+def scale(value: float | None, factor: float) -> float | None:
+    """`value` times `factor`, to twelve significant digits.
+
+    Far past any lab's precision, and short of the binary noise a
+    multiplication leaves (5.3 * 18 = 95.39999999999999), which would
+    otherwise be stored, charted and exported as if it were measured.
+    """
+    return None if value is None else float(f"{value * factor:.12g}")
 
 
 # --------------------------------------------------------------------------

@@ -1,0 +1,275 @@
+[
+ {
+  "code": "2345-7",
+  "display": "Glucose [Mass/volume] in Serum or Plasma",
+  "unit": "mg/dL",
+  "low": 65.0,
+  "high": 99.0,
+  "readings": [
+   {
+    "observation_id": "000000000000000000000036",
+    "lab": "Quest Diagnostics",
+    "collected_at": "2023-02-14T00:00:00Z",
+    "printed_name": "GLUCOSE",
+    "printed_value": "88",
+    "printed_unit": "mg/dL",
+    "printed_range": "65-99",
+    "factor": 1.0,
+    "value": 88.0,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000037",
+    "lab": "LabCorp",
+    "collected_at": "2023-09-06T00:00:00Z",
+    "printed_name": "GLUCOSE",
+    "printed_value": "91",
+    "printed_unit": "mg/dL",
+    "printed_range": "65-99",
+    "factor": 1.0,
+    "value": 91.0,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000038",
+    "lab": "Sutter Health",
+    "collected_at": "2024-03-14T00:00:00Z",
+    "printed_name": "GLUCOSE",
+    "printed_value": "5.3",
+    "printed_unit": "mmol/L",
+    "printed_range": "3.6-5.5",
+    "factor": 18.0,
+    "value": 95.4,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000039",
+    "lab": "Quest Diagnostics",
+    "collected_at": "2024-10-22T00:00:00Z",
+    "printed_name": "GLUCOSE",
+    "printed_value": "97",
+    "printed_unit": "mg/dL",
+    "printed_range": "65-99",
+    "factor": 1.0,
+    "value": 97.0,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "00000000000000000000003a",
+    "lab": "LabCorp",
+    "collected_at": "2025-04-08T00:00:00Z",
+    "printed_name": "GLUCOSE",
+    "printed_value": "101",
+    "printed_unit": "mg/dL",
+    "printed_range": "65-99",
+    "factor": 1.0,
+    "value": 101.0,
+    "flag": "high",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "00000000000000000000003b",
+    "lab": "Sutter Health",
+    "collected_at": "2026-01-19T00:00:00Z",
+    "printed_name": "GLUCOSE",
+    "printed_value": "5.5",
+    "printed_unit": "mmol/L",
+    "printed_range": "3.6-5.5",
+    "factor": 18.0,
+    "value": 99.0,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   }
+  ]
+ },
+ {
+  "code": "2160-0",
+  "display": "Creatinine [Mass/volume] in Serum or Plasma",
+  "unit": "mg/dL",
+  "low": 0.76,
+  "high": 1.27,
+  "readings": [
+   {
+    "observation_id": "000000000000000000000030",
+    "lab": "Quest Diagnostics",
+    "collected_at": "2023-02-14T00:00:00Z",
+    "printed_name": "CREATININE",
+    "printed_value": "0.95",
+    "printed_unit": "mg/dL",
+    "printed_range": "0.76-1.27",
+    "factor": 1.0,
+    "value": 0.95,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000031",
+    "lab": "LabCorp",
+    "collected_at": "2023-09-06T00:00:00Z",
+    "printed_name": "CREATININE",
+    "printed_value": "0.98",
+    "printed_unit": "mg/dL",
+    "printed_range": "0.76-1.27",
+    "factor": 1.0,
+    "value": 0.98,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000032",
+    "lab": "Sutter Health",
+    "collected_at": "2024-03-14T00:00:00Z",
+    "printed_name": "CREATININE",
+    "printed_value": "90",
+    "printed_unit": "µmol/L",
+    "printed_range": "67-112",
+    "factor": 0.0113,
+    "value": 1.017,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000033",
+    "lab": "Quest Diagnostics",
+    "collected_at": "2024-10-22T00:00:00Z",
+    "printed_name": "CREATININE",
+    "printed_value": "1.0",
+    "printed_unit": "mg/dL",
+    "printed_range": "0.76-1.27",
+    "factor": 1.0,
+    "value": 1.0,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000034",
+    "lab": "LabCorp",
+    "collected_at": "2025-04-08T00:00:00Z",
+    "printed_name": "CREATININE",
+    "printed_value": "1.06",
+    "printed_unit": "mg/dL",
+    "printed_range": "0.76-1.27",
+    "factor": 1.0,
+    "value": 1.06,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   },
+   {
+    "observation_id": "000000000000000000000035",
+    "lab": "Sutter Health",
+    "collected_at": "2026-01-19T00:00:00Z",
+    "printed_name": "CREATININE",
+    "printed_value": "91",
+    "printed_unit": "µmol/L",
+    "printed_range": "67-112",
+    "factor": 0.0113,
+    "value": 1.0283,
+    "flag": "normal",
+    "stage": "curated",
+    "confidence": 0.98
+   }
+  ]
+ },
+ {
+  "code": "2276-4",
+  "display": "Ferritin [Mass/volume] in Serum or Plasma",
+  "unit": "ng/mL",
+  "low": 24.0,
+  "high": 336.0,
+  "readings": [
+   {
+    "observation_id": "000000000000000000000074",
+    "lab": "Quest Diagnostics",
+    "collected_at": "2023-02-14T00:00:00Z",
+    "printed_name": "FERRITIN, SERUM",
+    "printed_value": "96",
+    "printed_unit": "ng/mL",
+    "printed_range": "24-336",
+    "factor": 1.0,
+    "value": 96.0,
+    "flag": "normal",
+    "stage": "exact",
+    "confidence": 0.95
+   },
+   {
+    "observation_id": "000000000000000000000013",
+    "lab": "LabCorp",
+    "collected_at": "2023-09-06T00:00:00Z",
+    "printed_name": "Ferritin (S)",
+    "printed_value": "74",
+    "printed_unit": "ng/mL",
+    "printed_range": "24-336",
+    "factor": null,
+    "value": null,
+    "flag": null,
+    "stage": "unmapped",
+    "confidence": 0.0,
+    "question": "no confident match — pick a candidate or search",
+    "candidates": [
+     {
+      "code": "2276-4",
+      "display": "Ferritin [Mass/volume] in Serum or Plasma"
+     },
+     {
+      "code": "20567-4",
+      "display": "Ferritin [Mass/volume] in Serum or Plasma by Immunoassay"
+     }
+    ]
+   },
+   {
+    "observation_id": "000000000000000000000075",
+    "lab": "Quest Diagnostics",
+    "collected_at": "2024-10-22T00:00:00Z",
+    "printed_name": "FERRITIN, SERUM",
+    "printed_value": "38",
+    "printed_unit": "ng/mL",
+    "printed_range": "24-336",
+    "factor": 1.0,
+    "value": 38.0,
+    "flag": "normal",
+    "stage": "exact",
+    "confidence": 0.95
+   },
+   {
+    "observation_id": "00000000000000000000000c",
+    "lab": "LabCorp",
+    "collected_at": "2025-04-08T00:00:00Z",
+    "printed_name": "Ferritin (S)",
+    "printed_value": "24",
+    "printed_unit": "ng/mL",
+    "printed_range": "24-336",
+    "factor": null,
+    "value": null,
+    "flag": null,
+    "stage": "unmapped",
+    "confidence": 0.0,
+    "question": "no confident match — pick a candidate or search",
+    "candidates": [
+     {
+      "code": "2276-4",
+      "display": "Ferritin [Mass/volume] in Serum or Plasma"
+     },
+     {
+      "code": "20567-4",
+      "display": "Ferritin [Mass/volume] in Serum or Plasma by Immunoassay"
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -20,12 +20,7 @@
 
 .signin__panel { max-width: 24rem; }
 
-.signin__mark {
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
+.signin__mark { font-size: var(--text-small); }
 
 .signin__title {
   margin-top: var(--s6);

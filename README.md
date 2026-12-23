@@ -18,22 +18,29 @@ worse than admitting you do not know.
 
 ## Try it
 
+**[Open the demo](https://labledger-web.onrender.com/demo)**: no account, and
+no server to wait for. It runs in your browser, on six generated reports from
+three "labs" across three years. The third lab prints glucose in mmol/L and
+creatinine in µmol/L, and both still land on the other labs' lines; its
+`FERRTN SER` and the second lab's `Ferritin (S)` wait in Review, because the
+app would not guess. Every value opens the trail behind it: the row as
+printed, the code, the conversion, the range, and the stage that decided.
+
+Nothing in it is a real person or result, and nothing in it can be changed.
+What it shows is not a mock-up: it is the API's own answers for those
+reports, saved with the site (see [the demo](#the-demo)).
+
+To run the whole thing locally:
+
 ```bash
 docker compose up --build
 ```
 
-Then open <http://localhost:8080> and choose **Look around a demo record**: one
-click opens it read-only, as a throwaway visitor that can change nothing. Or
-sign in as `demo@example.com` / `labledger-demo-only` to own it. The record
-holds six generated reports from three "labs" across three years, read by the
-same pipeline an upload goes through:
-ferritin falls from 96 to 18 ng/mL, and the third lab prints it as
-`FERRTN SER` in µg/L, so the names and units reconcile into one line.
-
-Nothing in it is a real person or result. It listens on localhost only,
-generates its own keys on first start, and has no LLM key, so whatever the
-deterministic stages cannot settle is waiting in Review. `docker compose down
--v` removes it.
+Then open <http://localhost:8080> and sign in as `demo@example.com` /
+`labledger-demo-only`, which owns the same six reports, read by the pipeline
+on first start. It listens on localhost only, generates its own keys, and has
+no LLM key, so whatever the deterministic stages cannot settle is waiting in
+Review. `docker compose down -v` removes it.
 
 ---
 
@@ -233,14 +240,22 @@ cd ../frontend && npm install
 `FIELD_ENCRYPTION_KEY` must be 32 bytes, base64:
 `python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"`
 
-**The demo record on a deployment.** `scripts/seed_demo.py --no-password` loads
-the six synthetic reports under an owner that cannot sign in; *Look around a
-demo record* then opens it read-only for anyone, each visitor on a throwaway
-account that expires after two hours and is deleted by the worker.
+<a id="the-demo"></a>**The demo.** `/demo` needs no server and no setup on a
+deployment. `scripts/export_demo.py` puts the six sample reports through the
+pipeline (model stage off), asks the API everything the screens ask, and saves
+the answers under `frontend/src/demo/data/`, and the reports and the record's
+FHIR export under `frontend/public/demo-files/`. The browser answers the app's requests from those
+files, and refuses anything that would change the record. Identifiers and the
+run's own timestamps are normalised, so the export is byte-for-byte
+repeatable: `tests/test_demo_export.py` rebuilds it on every CI run and fails
+if the committed files differ. After a pipeline change, run
+`python scripts/export_demo.py` and commit what it writes.
 
 **Cold starts.** On a free instance the API sleeps when idle and takes about a
-minute and a half to wake. The app asks `/api/health` until it answers and says
-it is waking meanwhile, instead of letting the first request time out.
+minute and a half to wake. The landing page, the demo and the privacy page
+never call it. Pages that do ask `/api/health` until it answers and say it is
+waking meanwhile, instead of letting the first request time out, and only a
+browser that has signed in before asks to restore a session.
 
 ---
 
@@ -272,9 +287,12 @@ backend/app/
 frontend/src/
   api/client.js    token in a closure, single-flight refresh
   auth/            session state, idle lock
+  demo/            the demo: the API answered in the browser from saved answers
   screens/         Trends, Reports, Upload, Review, Record, Security, Invite, Privacy, Demo
-  components/      Select, Modal, IntervalRail, Waiting (the cold-start notice)
-  styles/tokens.css   the design system
+  sections/        the landing page: top bar, hero, three labs on one line, the cascade
+  components/      Select, Modal, IntervalRail, Brand, Waiting (the cold-start notice)
+  scale.js         value axes shared by every chart
+  styles/tokens.css   the design system, light and dark
 ```
 
 ---
@@ -290,6 +308,9 @@ backend's run against a real MongoDB (`labledger_test`) rather than mocks,
 because the things worth testing here are queries and indexes —
 `test_extract.py`, `test_real_world.py` and `test_totp_vectors.py` are the
 exceptions, calling pure functions directly with no database needed.
+
+`test_demo_export.py` rebuilds the static demo from the pipeline and fails if
+the committed copy differs, so the demo cannot drift from the code.
 
 `test_choke_point.py` drives every route that names a patient and asserts the
 three things the gate promises for each: a stranger gets 404, an overdue second

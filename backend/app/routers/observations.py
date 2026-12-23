@@ -270,7 +270,8 @@ def _charted(
                 observation_id=str(o.id), document_id=str(o.document_id),
                 collected_at=o.collected_at, value=o.canonical_value,
                 unit=o.canonical_unit, operator=o.value_operator,
-                ref_low=o.ref_low, ref_high=o.ref_high, ref_source=o.ref_source,
+                ref_low=o.canonical_range[0], ref_high=o.canonical_range[1],
+                ref_source=o.ref_source,
                 flag=o.flag, stage=o.mapping.stage, confidence=o.mapping.confidence,
                 critical=CriticalOut(**vars(crit)) if crit else None,
                 delta=DeltaOut(**vars(change)) if change else None,
@@ -385,7 +386,8 @@ async def attention(
             collected_at=o.collected_at,
             value=o.canonical_value, unit=o.canonical_unit,
             operator=o.value_operator, flag=o.flag,
-            ref_low=o.ref_low, ref_high=o.ref_high, ref_source=o.ref_source,
+            ref_low=o.canonical_range[0], ref_high=o.canonical_range[1],
+            ref_source=o.ref_source,
             critical=CriticalOut(**vars(crit)) if crit else None,
         )
         (critical if crit else abnormal).append(item)
@@ -622,8 +624,8 @@ async def panels(
             latest_value=obs[-1].canonical_value,
             latest_flag=obs[-1].flag,
             pending_review=sum(o.review_status == "pending" for o in obs),
-            ref_low=obs[-1].ref_low,
-            ref_high=obs[-1].ref_high,
+            ref_low=obs[-1].canonical_range[0],
+            ref_high=obs[-1].canonical_range[1],
             latest_critical=_critical_out(code, obs[-1]),
             critical_assessed=flags.is_assessed(code, obs[-1].canonical_unit),
         )
