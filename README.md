@@ -289,8 +289,10 @@ frontend/src/
   auth/            session state, idle lock
   demo/            the demo: the API answered in the browser from saved answers
   screens/         Trends, Reports, Upload, Review, Record, Security, Invite, Privacy, Demo
-  components/      Select, Modal, IntervalRail, Waiting (the cold-start notice)
-  styles/tokens.css   the design system
+  sections/        the landing page: top bar, hero, three labs on one line, the cascade
+  components/      Select, Modal, IntervalRail, Brand, Waiting (the cold-start notice)
+  scale.js         value axes shared by every chart
+  styles/tokens.css   the design system, light and dark
 ```
 
 ---
