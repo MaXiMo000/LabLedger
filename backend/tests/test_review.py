@@ -1,7 +1,9 @@
 """Review queue: the loop that turns a proposal into a permanent fact."""
 
+from datetime import date
 from pathlib import Path
 
+import make_sample_reports
 import pytest
 
 from app.models.alias import Alias
@@ -33,6 +35,22 @@ async def test_queue_lists_pending_rows_with_candidates(client):
     for item in items:
         assert item["reason"]
         assert item["raw_name"] and item["raw_value"]
+
+
+async def test_the_count_is_the_whole_queue(client, account, tmp_path):
+    """Including rows with no proposed test, which no test's tally holds."""
+    h, pid = account
+    pdf = tmp_path / "report.pdf"
+    # The third sample lab prints ferritin as "FERRTN SER", which matches nothing.
+    make_sample_reports.build(pdf, make_sample_reports.LABS[2], date(2024, 3, 14), 2)
+    doc_id = (await client.post(f"/api/documents/{pid}", headers=h,
+              files={"file": ("s.pdf", pdf.read_bytes(), "application/pdf")})).json()["id"]
+    await process_document({}, doc_id)
+
+    items = (await client.get(f"/api/review/{pid}", headers=h, params={"limit": 200})).json()
+    assert any(i["proposed_loinc"] is None for i in items), "the report must hold an unmatched row"
+    count = (await client.get(f"/api/review/{pid}/count", headers=h)).json()
+    assert count == {"pending": len(items)}
 
 
 async def test_queue_is_scoped_to_patients_you_can_reach(client):
@@ -86,12 +104,12 @@ async def test_confirming_recomputes_units_and_ranges(client):
     leave a value converted under the old one."""
     h, pid, _ = await setup_doc(client)
     item = next(i for i in (await client.get(f"/api/review/{pid}", headers=h)).json()
-                if i["raw_name"] == "VITAMIN B12")
+                if i["raw_name"] == "TSH")
     await client.post(f"/api/review/item/{item['observation_id']}/confirm",
-                      json={"loinc_code": "2132-9"}, headers=h)
-    obs = await Observation.find_one(Observation.raw_name == "VITAMIN B12")
-    assert obs.canonical_unit == "pg/mL"
-    assert obs.canonical_value == 412.0
+                      json={"loinc_code": "3016-3"}, headers=h)
+    obs = await Observation.find_one(Observation.raw_name == "TSH")
+    assert obs.canonical_unit == "uIU/mL"
+    assert obs.canonical_value == 2.14
 
 
 async def test_confirming_the_last_row_flips_the_document_to_done(client):

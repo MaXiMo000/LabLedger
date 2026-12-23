@@ -5,9 +5,9 @@ and still looks completely plausible on a chart, so it is the one class of bug
 that can ship unnoticed.
 """
 
-import sys
 from datetime import date
-from pathlib import Path
+
+import make_sample_reports
 
 from app.pipeline.ranges import (
     age_on,
@@ -17,10 +17,6 @@ from app.pipeline.ranges import (
     resolve_range,
 )
 from app.pipeline.units import normalize_unit, parse_value, to_canonical
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-
-import make_sample_reports
 
 # --- the rule: deterministic or absent -------------------------------------
 
