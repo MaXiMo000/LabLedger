@@ -36,7 +36,7 @@ export default async function demoAdapter(config) {
   if (url === "/health") return reply(config, 200, { status: "ok" });
   if (url === "/review/loinc/search") return reply(config, 200, search(byRequest, config.params?.q));
   if (files[url]) {
-    const file = await fetch(`/demo/${files[url]}`);
+    const file = await fetch(`/demo-files/${files[url]}`);
     if (!file.ok) return reply(config, 404, { detail: MISSING });
     return reply(config, 200, await file.blob());
   }

@@ -10,7 +10,7 @@ screens ask about that record, and the answers are saved:
     frontend/src/demo/data/api.json      every answer, by request
     frontend/src/demo/data/lines.json    three tests as printed and resolved
     frontend/src/demo/data/cascade.json  the landing page's sample names, resolved
-    frontend/public/demo/                the reports themselves, and the record's
+    frontend/public/demo-files/          the reports themselves, and the record's
                                          FHIR export: files, fetched only when
                                          asked for
 
@@ -40,7 +40,8 @@ from app.pipeline.mapping import resolve, should_force_review
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "frontend" / "src" / "demo" / "data"
-FILES = ROOT / "frontend" / "public" / "demo"
+# Not "demo": a folder of that name could answer for the /demo page itself.
+FILES = ROOT / "frontend" / "public" / "demo-files"
 FHIR = "record.fhir.json"
 TEST = Path(__file__).resolve().parents[1] / "tests" / "test_demo_export.py"
 

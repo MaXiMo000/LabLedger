@@ -244,7 +244,7 @@ cd ../frontend && npm install
 deployment. `scripts/export_demo.py` puts the six sample reports through the
 pipeline (model stage off), asks the API everything the screens ask, and saves
 the answers under `frontend/src/demo/data/`, and the reports and the record's
-FHIR export under `frontend/public/demo/`. The browser answers the app's requests from those
+FHIR export under `frontend/public/demo-files/`. The browser answers the app's requests from those
 files, and refuses anything that would change the record. Identifiers and the
 run's own timestamps are normalised, so the export is byte-for-byte
 repeatable: `tests/test_demo_export.py` rebuilds it on every CI run and fails
